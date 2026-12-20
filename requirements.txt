@@ -1,0 +1,4 @@
+# Streamlit Community Cloud runtime for streamlit_app.py (read-only dashboard; no PDF parsing at runtime)
+streamlit>=1.40,<2
+plotly>=5.24,<7
+pandas>=2.1
