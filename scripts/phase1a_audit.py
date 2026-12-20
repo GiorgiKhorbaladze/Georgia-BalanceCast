@@ -33,17 +33,21 @@ from balancecast.http import FetchError, HttpClient  # noqa: E402
 from balancecast.parsers.gse_actual import expected_months, parse_pdf  # noqa: E402
 from balancecast.raw_store import RawStore  # noqa: E402
 from balancecast.validation.crosscheck import compare, esco_annual_total_generation, pdftotext_lines  # noqa: E402
-from balancecast.validation.reconcile import PASS, tolerance, validate  # noqa: E402
+from balancecast.validation.inventory import check_inventory, check_validated  # noqa: E402
+from balancecast.validation.reconcile import PASS, rule_coverage, tolerance, validate  # noqa: E402
+from balancecast.scheduling import tbilisi_today  # noqa: E402
 
 
-def main():
+def main(argv=None, client=None, root=ROOT):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cache", default=str(ROOT / "data/raw"))
-    args = ap.parse_args()
+    ap.add_argument("--cache", default=str(root / "data/raw"))
+    args = ap.parse_args(argv)
+    today = tbilisi_today()
+    baseline = json.loads((root / "data/manifests/expected_inventory.json").read_text())
     cache = Path(args.cache)
     cache_empty = not cache.exists() or not any(cache.rglob("*.pdf"))
-    client = HttpClient(min_interval=1.0)
-    store = RawStore(Path(args.cache), ROOT / "data/manifests/source_documents.json")
+    client = client or HttpClient(min_interval=1.0)
+    store = RawStore(Path(args.cache), root / "data/manifests/source_documents.json")
     events, failures = [], []
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -81,7 +85,10 @@ def main():
             failures.append({"key": key, "url": url, "stage": "download", "provenance": prov, "error": str(e)})
     store.save()
 
-    files, all_findings, problems = [], [], []
+    inventory = check_inventory(docs, list(esco_docs), baseline, today)
+    problems = [{"check": "inventory", "series": i["series"], "status": "fail", "detail": i["problems"]}
+                for i in inventory if i["status"] != "ok"]
+    files, all_findings = [], []
     gse_total_gen = {}
     for d in docs:
         if d.page_key != "actual_balance" or d.lang != "en":
@@ -109,9 +116,10 @@ def main():
         for i in p.errors:
             problems.append({"year": p.year, "check": "parser", "item": i.row_label, "column": i.column,
                              "status": f"error:{i.code}"})
-        if xchk["mismatched"] or xchk["not_found"]:
+        if not xchk["ok"]:
             problems.append({"year": p.year, "check": "cross_extractor", "status": "mismatch",
-                             "detail": xchk["mismatched"][:3] + xchk["not_found"][:3]})
+                             "detail": xchk["mismatched"][:3] + xchk["not_found"][:3]
+                             + xchk["unconsumed_source_rows"][:3]})
         tg = next((c for c in p.cells if c.qualified == "Total Generation" and c.column == "total"), None)
         if tg is not None and tg.value is not None:
             gse_total_gen[p.year] = (tg.value, len(exp))
@@ -123,10 +131,16 @@ def main():
             "parser_issues": [i.as_dict() for i in p.issues],
             "checks_by_type": {k: dict(v) for k, v in by_check.items()},
             "checks_total": dict(st),
-            "cross_extractor": {"rows": xchk["rows"], "matched": xchk["matched"],
-                                "mismatched": xchk["mismatched"], "not_found": xchk["not_found"]},
+            "rule_coverage": rule_coverage(findings, exp),
+            "cross_extractor": {k: xchk[k] for k in ("rows", "source_numeric_rows", "source_lines_excluded", "matched",
+                                                     "mismatched", "not_found", "unconsumed_source_rows", "ok")},
         })
     files.sort(key=lambda r: r["year"])
+    validated = check_validated([f["year"] for f in files], baseline, today)
+    if validated["status"] != "ok":
+        problems.append({"check": "validated_coverage", "status": "fail", "detail": validated["problems"]})
+    if not all_findings:
+        problems.append({"check": "findings", "status": "fail", "detail": "no findings produced"})
 
     cross_source = []
     for y, path in sorted(esco_paths.items()):
@@ -155,24 +169,32 @@ def main():
         "cache_events": dict(Counter(e["cache"] for e in events)),
         "url_changes": [e["key"] for e in events if e["url_changed"]],
         "failures": failures,
+        "inventory": inventory,
+        "validated_coverage": validated,
         "summary": {
             "gse_actual_files_validated": len(files),
             "checks": dict(Counter(f["status"] for f in all_findings)),
             "cross_extractor_rows": sum(f["cross_extractor"]["rows"] for f in files),
             "cross_extractor_matched": sum(f["cross_extractor"]["matched"] for f in files),
+            "cross_extractor_source_numeric_rows": sum(f["cross_extractor"]["source_numeric_rows"] for f in files),
+            "cross_extractor_unconsumed_source_rows": sum(len(f["cross_extractor"]["unconsumed_source_rows"]) for f in files),
+            "rule_coverage_incomplete": [(f["year"], k) for f in files for k, v in f["rule_coverage"].items()
+                                         if v["status"] != "ok"],
             "problems": problems,
             "cross_source_differences": [c for c in cross_source if c.get("status") != "agree"],
         },
         "gse_actual_files": files,
         "cross_source_gse_vs_esco": cross_source,
     }
-    out = ROOT / "docs/evidence/phase1a_validation.json"
+    out = root / "docs/evidence/phase1a_validation.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(ev, ensure_ascii=False, indent=1))
-    (ROOT / "docs/evidence/phase1a_findings.jsonl").write_text(
+    (root / "docs/evidence/phase1a_findings.jsonl").write_text(
         "\n".join(json.dumps(f, ensure_ascii=False) for f in all_findings) + "\n")
     print(json.dumps({k: ev[k] for k in ("run", "documents_discovered", "download_events", "cache_events",
                                          "url_changes", "failures")}, indent=1))
+    print(json.dumps([{k: i[k] for k in ("series", "found", "missing", "duplicates", "new_years", "status")}
+                      for i in inventory + [validated]], indent=1))
     print(json.dumps(ev["summary"], indent=1, ensure_ascii=False))
     ok = not failures and not problems
     print("AUDIT RESULT:", "PASS" if ok else "FAIL")

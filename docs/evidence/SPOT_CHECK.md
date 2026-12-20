@@ -2,7 +2,7 @@
 
 Two kinds of evidence are kept separate:
 
-* **Scripted** (reproducible): `scripts/phase1a_audit.py` re-reads every row of all 32 GSE actual files with an independent PDF engine (poppler `pdftotext`) and compares the ordered non-blank values with the coordinate parser: **1560 / 1560 rows identical** (`docs/evidence/phase1a_validation.json`, `cross_extractor`).
+* **Scripted** (reproducible): `scripts/phase1a_audit.py` re-reads every row of all 32 GSE actual files with an independent PDF engine (poppler `pdftotext`) and compares the ordered non-blank values with the coordinate parser: every parser row matched and every numeric source row consumed (two-sided accounting; counts in `phase1a_validation.json`). Matching ordered non-blank sequences is **not** proof of correct month placement (`docs/evidence/phase1a_validation.json`, `cross_extractor`).
 * **Manual visual check** (below, by the implementer - not independent QA): the cell's page region was rendered at 200 dpi from the exact file (SHA-256 below) and the printed value read by eye against the column header. Coordinates are PDF points on page 1 (x = left edge of token, top = distance from page top).
 
 | Year | GSE file_id | SHA-256 (first 12) | Row | Column | Extracted status | Raw token | Value (GWh) | x | top | Visual check |

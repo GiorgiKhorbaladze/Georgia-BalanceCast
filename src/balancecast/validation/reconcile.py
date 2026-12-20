@@ -180,10 +180,47 @@ def apply_rule(parsed, rule: Rule, expected: list[str]) -> list[Finding]:
     return out
 
 
+# National totals that must be printed (non-blank) in every expected published period, incl. the
+# annual/YTD column. A blank here is a data gap, not a zero (QA round 2, P1-1).
+CORE_ROWS = ("Total Generation", "Net Consumption")
+# Rules that must produce one finding per expected period (expected months + total column).
+COVERAGE_RULES = ("generation_by_technology", "national_identity")
+
+
+def core_presence(parsed, expected: list[str]) -> list[Finding]:
+    g = _Grid(parsed, expected)
+    out = []
+    for row in CORE_ROWS:
+        cols = g.rows.get(row)
+        for col in g.periods():
+            v, f = _operand(cols.get(col) if cols else None)
+            if f == "value":
+                out.append(Finding("core_presence", g.year, row, col, g.ptype(col), v, None, None, None, "ok"))
+            else:
+                out.append(Finding("core_presence", g.year, row, col, g.ptype(col), None, None, None, None,
+                                   "not_evaluable", note=f"core national total is {f} in an expected published period"))
+    return out
+
+
+def rule_coverage(findings: list[Finding], expected: list[str]) -> dict:
+    """Expected vs evaluated periods per coverage rule; a shortfall is itself a failure."""
+    n_exp = len(expected) + 1
+    res = {}
+    for name in COVERAGE_RULES:
+        periods = {f.column for f in findings if f.check == name and f.column != "*"}
+        res[name] = {"expected_periods": n_exp, "evaluated_periods": len(periods),
+                     "status": "ok" if len(periods) == n_exp else "incomplete"}
+    return res
+
+
 def validate(parsed, expected: list[str]) -> list[Finding]:
-    out = coverage_errors(parsed, expected) + monthly_vs_total(parsed, expected)
+    out = coverage_errors(parsed, expected) + core_presence(parsed, expected) + monthly_vs_total(parsed, expected)
     for rule in RULES:
         out += apply_rule(parsed, rule, expected)
+    for name, cov in rule_coverage(out, expected).items():
+        if cov["status"] != "ok":
+            out.append(Finding("rule_coverage", parsed.year, name, "*", "all", None, None, None, None, "not_evaluable",
+                               cov, "fewer evaluated periods than expected"))
     return out
 
 

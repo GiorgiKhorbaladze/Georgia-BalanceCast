@@ -12,7 +12,11 @@ Checks run **per period**: each month in the expected coverage, plus the annual 
 | generation_by_technology | Total Generation = Thermal + Hydro + Wind (2016+) + Solar (2025+) |
 | hydro_groups | Hydro = Including Regulated PPs + Including Seasonal PPs ("Including the Deregulated" is a subset of Seasonal) |
 | national_identity | Net Consumption = Total Generation + Net Import/Export - Total Losses and Self-consumption (2000+) - Transmission Losses (2012+); transit excluded |
-| cross_extractor | ordered non-blank values of every row identical between pdfplumber and poppler pdftotext |
+| core_presence | Total Generation and Net Consumption must be printed in every expected month and in the annual/YTD column; blank or missing = `not_evaluable` (a gap is never a zero). Unpublished YTD months are not required |
+| rule_coverage | generation_by_technology and national_identity must have a finding for every expected period (months + total); a shortfall = `not_evaluable` |
+| inventory | discovered GSE EN actual (1995-2026), GSE forecast (2019-2026) and ESCO (2006-2026) years vs the verified baseline `data/manifests/expected_inventory.json`: empty discovery, missing, duplicate or unknown-year documents fail; later years are accepted as `new_years`; the year of the latest expected period is required once reached |
+| validated_coverage | every baseline GSE actual year must also have been parsed and validated |
+| cross_extractor | two-sided: every parser row must be found in the poppler `pdftotext` text with identical ordered non-blank values, AND every numeric text row after the month header must be consumed by a parser row (unlabelled numeric lines included). Excluded: lines before the header, lines without numbers. This does **not** prove the month column of a value |
 | cross_source | GSE vs ESCO annual total generation, 2019+ (ESCO Unicode files) |
 
 Required rows are year-specific (`RULES` in `reconcile.py`), based on the observed row inventory of all 32 files.
@@ -40,9 +44,8 @@ repeated_label (2022: "From Armenia to Turkey" appears twice, stored as `[2]`).
 Sum, over all operands, of half a unit of each operand's last published decimal. For example, 12 months with 2
 decimals plus a total with 1 decimal gives 0.11 GWh. Blank operands contribute nothing.
 
-## Results on real documents (32 GSE actual files, 1995 - Nov 2026), two runs, identical
-2805 checks: 2521 ok, 284 ok_blank_convention, 0 discrepancy, 0 not_evaluable. 0 parser errors, 1 warning.
-1560/1560 rows identical across the two PDF engines. Visual spot check: `docs/evidence/SPOT_CHECK.md`.
+## Results on real documents (32 GSE actual files, 1995 - Nov 2026)
+See `docs/evidence/AUDIT_RUNS.md` for the current run counts. Visual spot check: `docs/evidence/SPOT_CHECK.md`.
 Cross-source: 2020-2026 agree; 2019 differs by 7.9 GWh (flagged).
 
 ## Not yet implemented (Phase 1B/1C)

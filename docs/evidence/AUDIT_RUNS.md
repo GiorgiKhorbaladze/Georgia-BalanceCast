@@ -1,12 +1,24 @@
-# Live audit runs (correction round, 2026-12-20)
+# Live audit runs
 
-Command: `python scripts/phase1a_audit.py` (exit code 0 = PASS, non-zero on any failure, parser error, discrepancy, not-evaluable check or cross-extractor mismatch).
+Command: `python scripts/phase1a_audit.py`. Exit code 0 = PASS. Any of the following gives a non-zero exit: download/parse failure, parser error, discrepancy, not-evaluable check, inventory or validated-coverage gap, incomplete rule coverage, or a cross-extractor mismatch (either side).
 
-| Run | Start (UTC) | Precondition | Documents | Download events | Cache events | Failures | Checks | Problems | Result |
+## Correction round 2 (current code)
+| Run | Start (UTC) | Precondition | Download events | Cache events | Inventory (GSE actual EN / forecast EN / ESCO) | Checks | Cross-extractor (parser rows / matched / source numeric rows / unconsumed) | Problems | Result |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 2026-12-20 09:54:22 | committed manifest present, `data/raw/` deleted (fresh-clone situation) | GSE 100, ESCO 21 (incl. 2018 unlinked) | 120 unchanged, 1 new (ESCO 2018) | 102 written, 19 present (byte-identical KA/EN forecast files share one cache file) | 0 | 2521 ok, 284 ok_blank_convention | 0 | PASS, exit 0 |
-| 2 | 2026-12-20 09:57:07 | warm cache from run 1 | same | 121 unchanged | 121 present | 0 | identical to run 1 | 0 | PASS, exit 0 |
+| 3 | 2026-12-20 10:10:26 | committed manifest, `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok, no new years | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
+| 4 | 2026-12-20 10:13:06 | warm cache | 121 unchanged | 121 present | same | identical | identical | 0 | PASS, exit 0 |
 
-`gse_actual_files`, `summary`, `documents_discovered` and `cross_source_gse_vs_esco` sections of the evidence JSON are identical between the two runs; only run timestamps and manifest `last_seen` times differ.
+Validated coverage is 32/32 years (1995-2026). Rule coverage is complete for every file: generation_by_technology and national_identity each have one finding per expected period (12 months + annual, or 11 months + YTD in 2026). The `gse_actual_files`, `summary`, `inventory`, `validated_coverage`, `cross_source_gse_vs_esco` and `documents_discovered` sections are identical between runs 3 and 4.
 
-Known non-idempotent element: the manifest's `last_seen` timestamps change on every run. For Phase 1C the committed manifest must only be rewritten when content/URLs change (otherwise every scheduled run would create a commit).
+There are 830 more checks than in rounds 1-2 because of the new core_presence findings (2 rows x expected periods x 32 files).
+
+After run 4, the manifest was loaded and saved once more to apply the corrected legacy migration: one round-1 version was tagged `provenance: observed`. No observation data changed. Version provenance is now 120 `backfilled_from_record_level` and 1 `observed`.
+
+## Correction round 1 (superseded code, kept for history)
+| Run | Start (UTC) | Precondition | Result |
+|---|---|---|---|
+| 1 | 2026-12-20 09:54:22 | committed manifest, empty cache | PASS, exit 0 (2521 ok, 284 ok_blank_convention) |
+| 2 | 2026-12-20 09:57:07 | warm cache | PASS, identical |
+
+## Known non-idempotent element
+The manifest's `last_seen` timestamps change on every run. In Phase 1C, the committed manifest must only be rewritten when content or URLs change (tracked in #1).

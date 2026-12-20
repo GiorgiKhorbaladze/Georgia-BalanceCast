@@ -17,5 +17,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests/unit"]
 markers = ["live: requires network access to public GSE/ESCO sources (not run in CI by default)"]
 addopts = "-m 'not live'"

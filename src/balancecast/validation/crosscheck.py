@@ -2,12 +2,17 @@
 
 Uses poppler `pdftotext -layout` (a different PDF text engine from pdfplumber)
 to re-read each row, and compares the ORDERED sequence of non-blank values with
-the coordinate-based parser output. This detects swapped/shifted months, values
-moved into a neighbouring row, and lost or extra cells - which internal sums alone
-cannot detect. It cannot detect an error common to both engines (e.g. the PDF
-itself), and it cannot tell WHICH column a value belongs to when the sequences
-agree but a blank sits in the wrong place; those are covered by the visual
-spot-check table in docs/evidence.
+the coordinate-based parser output. Accounting is two-sided (QA round 2,
+P1-3): every parser row must be found in the text, AND every numeric data row in the
+text after the month header must be consumed by a parser row. Unconsumed source rows
+fail the audit. Excluded explicitly: lines before the month header (title, unit, the
+day-count line "30 31 30"), and lines without any numeric token (headings, footers).
+
+What it detects: lost or extra rows, lost or extra values, swapped values within a row,
+values moved to a neighbouring row. What it does NOT prove: the column (month) of a value.
+Ordered non-blank sequences can agree while a blank sits in the wrong column; column
+placement rests on the strict header and acceptance-band rules, the per-month
+identities and the visual spot check (docs/evidence/SPOT_CHECK.md).
 """
 from __future__ import annotations
 
@@ -42,16 +47,44 @@ def row_tokens(line: str) -> tuple[str, list[str]]:
     return " ".join(label_parts), nums
 
 
+_MONTH_HEADER = re.compile(r"\bJanuary\b.*\bDecember\b", re.I)
+
+
+def source_rows(lines: list[str]) -> tuple[list[tuple[str, list[str]]], int]:
+    """Numeric data rows after the month header. Returns (rows, excluded_line_count)."""
+    start = next((i for i, l in enumerate(lines) if _MONTH_HEADER.search(l)), None)
+    if start is None:
+        raise ValueError("month header not found in pdftotext output")
+    rows, excluded = [], start + 1
+    for l in lines[start + 1:]:
+        parts = [p for p in _SPLIT.split(l.strip()) if p]
+        if not parts:
+            continue
+        nums = []
+        for p in parts:
+            try:
+                parse_number(p)
+                nums.append(p)
+            except ValueError:
+                pass
+        if not nums:
+            excluded += 1
+            continue
+        lab, toks = row_tokens(l)
+        rows.append((lab, toks if lab else nums))  # unlabelled numeric lines are kept, never ignored
+    return rows, excluded
+
+
 def compare(parsed, lines: list[str]) -> dict:
     by_row: dict[int, list] = {}
     labels: dict[int, str] = {}
     for c in parsed.cells:
         by_row.setdefault(c.row_no, []).append(c)
         labels[c.row_no] = c.label
-    text_rows = [row_tokens(l) for l in lines]
-    text_rows = [(lab, nums) for lab, nums in text_rows if lab]
+    text_rows, excluded = source_rows(lines)
     used = set()
-    res = {"rows": len(by_row), "matched": 0, "mismatched": [], "not_found": []}
+    res = {"rows": len(by_row), "source_numeric_rows": len(text_rows), "source_lines_excluded": excluded,
+           "matched": 0, "mismatched": [], "not_found": [], "unconsumed_source_rows": []}
     for rn in sorted(by_row):
         mine = [c.value for c in sorted(by_row[rn], key=lambda c: (c.column == "total", c.column)) if c.value is not None]
         cand = [i for i, (lab, _) in enumerate(text_rows) if lab == labels[rn] and i not in used]
@@ -69,6 +102,10 @@ def compare(parsed, lines: list[str]) -> dict:
         else:
             res["mismatched"].append({"row": labels[rn], "pdfplumber": [str(v) for v in mine],
                                       "pdftotext": text_rows[i][1]})
+    for i, (lab, nums) in enumerate(text_rows):
+        if i not in used:
+            res["unconsumed_source_rows"].append({"label": lab, "values": nums})
+    res["ok"] = not (res["mismatched"] or res["not_found"] or res["unconsumed_source_rows"])
     return res
 
 
