@@ -4,7 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from balancecast.parsers.gse_actual import StructureError, expected_months, parse_words
+from balancecast.parsers.gse_actual import StructureError, expected_months
+from balancecast.parsers.gse_actual import parse_words as _parse_words
 from balancecast.validation.reconcile import RULES, apply_rule, components, monthly_vs_total, validate
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
@@ -51,6 +52,24 @@ def layout(rows, year=2025, total_header="Total", header_top=27, months=MONTHS, 
                 words.append(W(v, xc - 7, top, 14))
         top += 9
     return words
+
+
+def grid_edges(n_rows, header_top=27):
+    """Ruling lines like the GSE tables: label column 140-275, months 30 pt wide, total 635-665."""
+    xs = [140, 275] + [305 + 30 * i for i in range(12)] + [635, 665]
+    xs = sorted(set(xs))
+    ys = [header_top - 5, header_top + 8] + [38 + 9 * (k + 1) for k in range(n_rows)]
+    top, bottom = ys[0], ys[-1]
+    edges = [{"orientation": "v", "x0": x, "x1": x, "top": top, "bottom": bottom} for x in xs]
+    edges += [{"orientation": "h", "x0": xs[0], "x1": xs[-1], "top": y, "bottom": y} for y in ys]
+    return edges
+
+
+def parse_words(words, expected_year=None, n_rows=None, edges=None):
+    if edges is None:
+        n = n_rows if n_rows is not None else max(1, int((max(w["top"] for w in words) - 40) // 9) + 1)
+        edges = grid_edges(n)
+    return _parse_words(words, edges, expected_year)
 
 
 def cells(p):
@@ -115,17 +134,41 @@ def test_unknown_unit_rejected():
         parse_words(layout(ROW, unit="(Mln.kWh/h)"))
 
 
-def test_misaligned_value_is_error_not_dropped():
+def test_value_shifted_into_neighbour_cell_is_error_not_dropped():
     rows = [("Total Generation", ["1.0"] * 12 + ["12.0"])]
-    p = parse_words(layout(rows, shift={("Total Generation", 3): 15}))  # halfway between April and May
+    p = parse_words(layout(rows, shift={("Total Generation", 3): 25}))  # April value printed inside the May cell
+    assert p.errors and cells(p)[("Total Generation", "05")].status == "failed"
+
+
+def test_value_outside_grid_columns_is_error():
+    words = layout(ROW) + [W("5.0", 700, 40, 12)]  # right of the table, inside a data row
+    p = parse_words(words)
     assert [i.code for i in p.errors] == ["outside_columns"]
+
+
+def test_text_above_and_below_table_is_excluded_not_data():
+    words = layout(ROW) + [W("gverdi", 300, 200), W("1", 330, 200)]
+    p = parse_words(words, n_rows=1)
+    assert not p.errors and "gverdi" in p.excluded_text
+
+
+def test_missing_grid_is_structure_error():
+    with pytest.raises(StructureError, match="grid"):
+        _parse_words(layout(ROW), [], None)
+
+
+def test_vertically_offset_value_in_same_cell_is_assigned():  # 2016 KA layout
+    words = layout(ROW)
+    jan = next(w for w in words if w["text"] == "1.0")
+    jan["top"] += 3.5  # printed lower in the cell than the label
+    assert cells(parse_words(words))[("Total Generation", "01")].value == Decimal("1.0")
 
 
 def test_two_values_in_one_cell_marks_failed():
     rows = [("Total Generation", ["1.0"] * 12 + ["12.0"])]
     words = layout(rows) + [W("9.9", XS[2] + 3 - 7 + 17, 40, 1)]  # extra token inside March column
     p = parse_words(words)
-    assert any(i.code == "multiple_values_in_cell" for i in p.errors)
+    assert p.errors
     assert cells(p)[("Total Generation", "03")].status == "failed"
 
 

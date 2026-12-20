@@ -6,13 +6,13 @@ from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
-from balancecast.parsers.gse_actual import parse_words
+
 from balancecast.raw_store import RawStore
 from balancecast.validation.crosscheck import compare
 from balancecast.validation.inventory import check_inventory, check_series
 from balancecast.validation.reconcile import PASS, rule_coverage, validate
 
-from test_gse_actual_parser import ALL, layout
+from test_gse_actual_parser import ALL, layout, parse_words
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE = json.loads((ROOT / "data/manifests/expected_inventory.json").read_text())
