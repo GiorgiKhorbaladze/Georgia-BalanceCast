@@ -1,0 +1,9 @@
+reference_year,balance_file_id,order_file_id,order_no,order_date,order_action,edition_class,evidence_phrase,amended_order,prospective_scoring_eligible,note
+2019,196,197,1-1/8,2020-01-08,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/547 (2018-12-05),false,revised edition approved after the reference year ended; the 2018-12-05 original is not published by GSE
+2020,194,195,1-1/407,2020-09-30,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,original edition (order 1-1/601) not published by GSE; GSE lists the order as "1-1-407"
+2021,192,193,1-1/530,2021-12-08,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,original edition not published by GSE
+2022,190,191,1-1/405,2022-09-22,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,original edition not published by GSE
+2023,188,189,1-1/329,2023-08-18,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,original edition not published by GSE
+2024,186,187,1-1/204,2024-06-05,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,order 1-1/204 also revokes the amending order 1-1/198 of 2024-05-31 (that edition is not published by GSE); original edition not published by GSE
+2025,184,185,1-1/189,2025-05-22,replace_annex,revised,ჩამოყალიბდეს ახალი თანდართული რედაქციით,1-1/601 (2019-12-23),false,original edition not published by GSE
+2026,182,183,1-1/1,2026-01-08,add_annex,original,დაემატოს დანართი,1-1/601 (2019-12-23),false,"first approval of the 2026 balance (new article 16 and annex) but dated 2026-01-08, after the period start; ex-ante status for scoring needs a decision (not scored)"

@@ -1,7 +1,7 @@
 # Dashboard v0.1 (Streamlit MVP)
 
-Status: **submitted for QA** (Issue #3, owner-authorized acceleration of 2026-12-20). A read-only, narrow release on
-the accepted GSE actual balance dataset only. Not deployed. Deployment follows a separate owner merge decision.
+Status: **merged (PR #6, QA approved at f71345b)** (Issue #3, owner-authorized acceleration of 2026-12-20). A read-only, narrow release on
+the accepted GSE actual balance dataset only. Deployment to Streamlit Community Cloud is done by the owner and is not verified from this repository.
 
 ## Run locally
 ```

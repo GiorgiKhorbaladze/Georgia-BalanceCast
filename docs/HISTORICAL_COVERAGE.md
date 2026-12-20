@@ -1,8 +1,9 @@
 # Historical coverage matrix
 
 Verified 2026-12-20. "M" = monthly values published; "A" = annual only; "-" = not found.
-GSE actual balances are published as a dataset from Phase 1B(a) (`data/published/gse_actual_balance/`); the other
-sources in this table are not yet loaded (1B(b), 1B(c)). The table records availability and extraction feasibility.
+GSE actual balances are published as a dataset from Phase 1B(a) (`data/published/gse_actual_balance/`) and GSE
+forecast balances 2019-2026 from Phase 1B(b) (`data/published/gse_forecast_balance/`, submitted for QA); the other
+sources in this table are not yet loaded (1B(c)). The table records availability and extraction feasibility.
 
 | Year | GSE actual (p.125) | GSE forecast (p.66) | Forecast order | GSE key figures (p.126) | GSE grid losses (p.67) | ESCO balance |
 |---|---|---|---|---|---|---|
@@ -48,6 +49,15 @@ The English label of a row can stay the same while the Georgian label changes. T
 * "Gpower": აირტურბინა 2006-2010, ჯიფაუერი 2011+.
 * 2022: two rows labelled "From Armenia to Turkey" (second stored as `[2]`, `unresolved`).
 * "Gardabani TP (Testing)" 2015 is not linked to "Gardabani TP" 2016+.
+
+## Inconsistencies inside the GSE forecast files (1B(b); recorded, not corrected)
+* Title year differs from the year the page states elsewhere (`page_year_inconsistent`): 2022 p.20, 2023 p.16,
+  2025 p.13 (consumption table header), 2026 p.14.
+* Numbers printed outside any table: 2026 p.10 (`5,00`), 2022 p.18 (three numbers); see D-022.
+* 2020: page 5 is blank apart from its footer.
+* Month sums vs printed totals differ in 4 rows (e.g. 2026 p.2 ჭიორაჰესი: 44.05 vs 26,9); quarterly vs annual
+  energy differs in 16 cells (e.g. 2023 June: the Tbilisi company and EP Georgia rows are swapped on the quarterly
+  page) and is blank on one side in 5; see `source_consistency_findings.csv`.
 
 ## Legacy snapshots
 Older intra-year GSE files (e.g. `2025_Eng_NOV.pdf`, `2019_Eng_21.10.19.pdf`) now return the site's HTML fallback page and are not retrievable; see `docs/evidence/LEGACY_SNAPSHOTS.md`.

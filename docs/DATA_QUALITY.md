@@ -63,6 +63,21 @@ Cross-source: 2020-2026 agree; 2019 differs by 7.9 GWh (flagged).
 * Results: 32 years, 20,280 records (18,678 value, 1,602 blank), 0 blocking findings; see
   `docs/evidence/phase1b_a_build.json` and `docs/evidence/SPOT_CHECK_1B_A.md`.
 
-## Not yet implemented (Phase 1B(b)/(c), 1C)
-Forecast version consistency, ESCO parsing, cross-source reconciliation at scale, historical DQ report,
+## Implemented in Phase 1B(b) (`parsers/gse_forecast.py`, `validation/forecast_*.py`, `scripts/build_gse_forecast.py`)
+* Structural parser gates (D-019); cell statuses `value` / `blank` / `failed` (any failed cell fails the build).
+* Independent cross-extractor on every page: poppler `pdftotext -layout` must give the same value sequence as the
+  parser. Pages that differ are accepted only via the SHA-bound anomaly registry, with exact token accounting (D-022).
+* Edition evidence from the order text (D-020); KA and EN entries must be byte-identical.
+* Source consistency checks (reported, never corrected): month sum vs printed total on annual pages (tolerance:
+  half a unit of the printed precision); quarterly vs annual energy for the same page kind, section, label and
+  month, matched by parent-qualified row identity (ambiguous repeated labels are not evaluated).
+* Gates: 2019-2026 inventory, one balance file per year, record-id uniqueness, coverage baseline (D-023).
+* Results (8 editions, 160 parsed pages): 76,385 cells (76,161 value, 224 blank, 0 failed); 158 pages identical
+  across extractors, 2 explained by reviewed anomalies; findings: months_vs_total 4, quarter_vs_annual differs 4,
+  value_vs_blank 5, 165 quarterly energy cells with no same-label annual row (mostly renamed rows between pages),
+  18,558 equal, 0 ambiguous; 4 page_year_inconsistent pages; 2 reviewed page notes. See
+  `docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`.
+
+## Not yet implemented (Phase 1B(c), 1C)
+ESCO parsing, cross-source reconciliation at scale, historical DQ report,
 scheduled publish gate.

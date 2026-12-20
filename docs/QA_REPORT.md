@@ -41,3 +41,35 @@ Round 1 resolution (implementer's account; to be verified by QA): `validation/ac
 edition per year, months, SHA-bound KA exception), `validation/coverage.py` (row identity, KA hash/availability,
 revision history), builder always compares with the committed baseline; regressions in `tests/unit/test_actual_gate.py`
 including runs of the real builder on fresh output paths.
+
+## Phase 1B(b) (dedicated PR, see PR body for HEAD)
+Implementer's account, to be verified by QA. `pytest` (offline), `scripts/phase1a_audit.py` (live) and
+`scripts/build_gse_forecast.py` (offline, fail-closed) results are in `docs/evidence/AUDIT_RUNS.md`,
+`docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`. Decisions D-019 to D-023.
+
+Round 1 (CHANGES REQUIRED) resolution, implementer's account, to be verified by QA:
+* P1 same-name rows: quarter-vs-annual matching uses a row identity; a repeated label is qualified by the nearest
+  preceding unique row of the page section, ambiguous identities are `not_evaluable_ambiguous_row`. 2021 p.13 rows
+  14/18 now match annual rows 14/18 (116.5 / 135.5, equal). Cells: equal 18,558, no same-label annual row 165,
+  value_vs_blank 5, differs 4 (the 2023 June swap), ambiguous 0 (previously reported differs 16 included 12 wrong joins).
+* P1 flag: `duplicate_of_annual_page_energy` replaced by `quarterly_energy_not_additive` plus a per-cell
+  `quarter_vs_annual:{status}` flag.
+* P2 coverage: `validation/forecast_structure.py` (4×5 pages, full columns, reviewed page notes incl. the 2021 p.16
+  "%" glyph, row-identity coverage, same-SHA regression, history with Git ref, staged output).
+* P2 edition/units: full listing date, action/class/phrase rules, eligibility rule, character-level unit check.
+* D-021 adopted: all editions not eligible; 2026 descriptive only.
+Regression tests in `tests/unit/test_gse_forecast.py`.
+
+Round 2 (CHANGES REQUIRED, one P2) resolution, implementer's account, to be verified by QA:
+* Per-edition `content_sha256` over the exact published CSV text, compared on every build; a same-count value
+  change and a same-count reassignment between columns now fail (`coverage:same_file_output_changed`, field
+  `content_sha256`). Baseline digests were taken from the committed CSVs at 5067ff6 via `git show`, not from a rebuild.
+* `--accept-revision` is refused (`coverage:revision_without_retrievable_baseline`) unless HEAD holds the baseline
+  coverage byte for byte; the previous digest is kept in `previous_revisions`.
+* Hardening: `structure:page_without_cells`, `structure:duplicate_cell`.
+* Round 3: before a revision of a year is accepted, its previous `observations_{year}.csv` is read from the verified
+  commit and must hash to the recorded `content_sha256`; missing or mismatched bytes fail closed. Real Git fixture
+  tests: missing CSV, mismatched CSV, matching snapshot.
+* Carried forward to Phase 1C (not implemented here): the public updater must publish one validated commit after all
+  files succeed (per-file `os.replace` is not a multi-file transaction); prospective scoring additionally needs
+  proven as-issued timing, not only an approval date before 1 January.

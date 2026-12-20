@@ -19,3 +19,4 @@ data/work/
 *.key
 secrets*/
 .streamlit/secrets.toml
+*.staging/

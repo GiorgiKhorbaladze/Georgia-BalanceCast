@@ -1,0 +1,147 @@
+{
+ "parser_version": "gse-forecast-pdf/0.2.0",
+ "years": [
+  {
+   "year": 2019,
+   "pages": 20,
+   "cells": 6994,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 6970
+   },
+   "issues": {},
+   "source_findings": {
+    "quarter_vs_annual:no_annual_row_with_same_label": 21
+   }
+  },
+  {
+   "year": 2020,
+   "pages": 20,
+   "cells": 7190,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 7166
+   },
+   "issues": {
+    "warning:empty_page": 1
+   },
+   "source_findings": {
+    "quarter_vs_annual:no_annual_row_with_same_label": 12,
+    "empty_page:reviewed_excluded": 1
+   }
+  },
+  {
+   "year": 2021,
+   "pages": 20,
+   "cells": 9689,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 9663
+   },
+   "issues": {
+    "warning:label_without_values": 1
+   },
+   "source_findings": {
+    "months_vs_total:differs": 2,
+    "quarter_vs_annual:no_annual_row_with_same_label": 24,
+    "quarter_vs_annual:value_vs_blank": 2,
+    "label_without_values:reviewed_excluded": 1
+   }
+  },
+  {
+   "year": 2022,
+   "pages": 20,
+   "cells": 9836,
+   "cross_extractor": {
+    "pages_ok": 19,
+    "pages_explained_by_reviewed_anomaly": [
+     18
+    ],
+    "values_compared": 9812
+   },
+   "issues": {
+    "error:unlabelled_numbers": 1,
+    "warning:page_year_inconsistent": 1
+   },
+   "source_findings": {
+    "months_vs_total:differs": 1,
+    "quarter_vs_annual:no_annual_row_with_same_label": 18,
+    "page_year_inconsistent:differs": 1
+   }
+  },
+  {
+   "year": 2023,
+   "pages": 20,
+   "cells": 9934,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 9886
+   },
+   "issues": {
+    "warning:page_year_inconsistent": 1
+   },
+   "source_findings": {
+    "quarter_vs_annual:no_annual_row_with_same_label": 18,
+    "quarter_vs_annual:differs": 4,
+    "page_year_inconsistent:differs": 1
+   }
+  },
+  {
+   "year": 2024,
+   "pages": 20,
+   "cells": 10424,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 10394
+   },
+   "issues": {},
+   "source_findings": {
+    "quarter_vs_annual:no_annual_row_with_same_label": 27,
+    "quarter_vs_annual:value_vs_blank": 3
+   }
+  },
+  {
+   "year": 2025,
+   "pages": 20,
+   "cells": 10865,
+   "cross_extractor": {
+    "pages_ok": 20,
+    "pages_explained_by_reviewed_anomaly": [],
+    "values_compared": 10841
+   },
+   "issues": {
+    "warning:page_year_inconsistent": 1
+   },
+   "source_findings": {
+    "quarter_vs_annual:no_annual_row_with_same_label": 27,
+    "page_year_inconsistent:differs": 1
+   }
+  },
+  {
+   "year": 2026,
+   "pages": 20,
+   "cells": 11453,
+   "cross_extractor": {
+    "pages_ok": 19,
+    "pages_explained_by_reviewed_anomaly": [
+     10
+    ],
+    "values_compared": 11429
+   },
+   "issues": {
+    "error:outside_columns": 1,
+    "warning:page_year_inconsistent": 1
+   },
+   "source_findings": {
+    "months_vs_total:differs": 1,
+    "quarter_vs_annual:no_annual_row_with_same_label": 18,
+    "page_year_inconsistent:differs": 1
+   }
+  }
+ ]
+}
