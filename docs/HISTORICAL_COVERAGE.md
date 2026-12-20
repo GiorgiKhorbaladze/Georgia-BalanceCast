@@ -9,19 +9,20 @@ and extraction feasibility proven in Phase 1A.
 | 1995-2005 | M, parsed & reconciled | - | - | - | - | - |
 | 2006-2009 | M, parsed & reconciled | - | - | - | - | M (legacy font, not parsed) |
 | 2010-2011 | M, parsed & reconciled | - | - | A | A | M (legacy font, not parsed) |
-| 2012-2018 | M, parsed & reconciled (+transmission losses row) | - | - | A | A | M (legacy font, not parsed; 2018 unlinked) |
-| 2019 | M, parsed & reconciled | M, 1 edition (likely revised) | amendment 2020-01-08 | A | A | M (Unicode, sampled) |
-| 2020-2022 | M, parsed & reconciled | M, 1 edition | order shown, nature TBD | A | A | M (Unicode, sampled) |
-| 2023 | M, parsed & reconciled | M, 1 edition (revised) | amendment 2023-08-18 | A | A | M |
-| 2024 | M, parsed & reconciled | M, 1 edition | order shown, nature TBD | A | A | M |
-| 2025 | M, parsed & reconciled | M, 1 edition (revised) | amendment 2025-05-22 | A | A | M |
-| 2026 | M **Jan-Nov**, parsed & reconciled | M, 1 edition (original) | approval 2026-01-08 | A (to Nov) | A (to Nov) | M (to Nov per file; verify) |
+| 2012-2018 | M, parsed & reconciled (+transmission losses row) | - | - | A | A | M (legacy font, not parsed; 2018 unlinked, in manifest) |
+| 2019 | M, parsed & reconciled | M, 1 edition (revised per order) | amendment 2020-01-08 | A | A | M (Unicode, sampled) |
+| 2020-2022 | M, parsed & reconciled | M, 1 edition (revised per order) | amendments 2020-09-30, 2021-12-08, 2022-09-22 | A | A | M (Unicode, sampled) |
+| 2023 | M, parsed & reconciled | M, 1 edition (revised per order) | amendment 2023-08-18 | A | A | M |
+| 2024 | M, parsed & reconciled | M, 1 edition (revised per order) | amendment 2024-06-05 | A | A | M |
+| 2025 | M, parsed & reconciled | M, 1 edition (revised per order) | amendment 2025-05-22 | A | A | M |
+| 2026 | M **Jan-Nov**, parsed & reconciled | M, 1 edition (original per order) | approval 2026-01-08 | A (to Nov) | A (to Nov) | M (to Nov per file; verify) |
 
 **Latest available actual month (GSE): November 2026** (file `2026_11_Eng.pdf`, retrieved 2026-12-20).
 
 ## Known gaps
 * No GSE actual balances before 1995 were found.
-* No forecast balances before 2019 found on GSE; original (pre-amendment) forecast editions are missing for at least 2019, 2023, 2025.
+* No forecast balances before 2019 found on GSE; original (pre-amendment) forecast editions are not available for 2019-2025 (Matsne excluded by owner decision D-005).
+* GSE HTML tables (key figures, losses) are recorded as available, but not yet hashed/parsed.
 * Actual balances do not contain consumer categories; GSE monthly categories are unavailable for any year.
 * Exchange by individual interconnection line is not published in balances (only by country).
 * Distribution losses are not in GSE actual balances (present in ESCO).
@@ -30,7 +31,10 @@ and extraction feasibility proven in Phase 1A.
 ## Methodology / structure changes detected in GSE actual balances
 | From | Change |
 |---|---|
-| 2012 | "Transmission Losses" row added (national identity below holds with it treated as 0 before 2012) |
+| 2000 | "Total Losses and Self-consumption" row added; for 1995-1999 the source identity is Net Consumption = Total Generation + Net Import/Export |
+| 2012 | "Transmission Losses" row added |
+| 2016 | wind generation rows added |
+| 2025 | solar generation rows added |
 | 2016 | zero values printed as blank cells |
 | 2017 | transit rows added (by route); transit is outside "Net Import/Export" |
 | 2015, 2020+ | decimal comma instead of dot |

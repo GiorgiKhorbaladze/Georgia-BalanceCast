@@ -6,6 +6,8 @@
   `data/raw/` (git-ignored), updates `data/manifests/source_documents.json` and `docs/evidence/phase1a_validation.json`.
   Requests are rate-limited to 1/s with retries.
 * Network: the build environment must allow `gse.com.ge`, `admin.gse.com.ge`, `esco.ge`.
+* Requires poppler-utils (`pdftotext`) for the cross-extractor check.
+* Exit code 0 = PASS; non-zero = any failure (see DATA_QUALITY.md). Run log: `docs/evidence/AUDIT_RUNS.md`.
 
 ## Planned (Phase 1C)
 GitHub Actions `update.yml`: cron daily (UTC) with logic in `scheduling.py` deciding whether the expected

@@ -41,7 +41,11 @@ appear in the Publications page body; they were not audited in Phase 1A.
 * **No consumer-category breakdown** (distribution companies, direct consumers, Abkhazia) in actual balances.
   This is only available in the forecast balances and in ESCO balances.
 * The current year file is replaced as months are added (2026 file is titled `2026_11_*.pdf`).
-  Revision history of earlier versions is not published; it can only be captured going forward by hashing.
+  The current API does not expose earlier versions. **Correction (QA):** older public snapshots exist on the
+  legacy site, e.g. `https://www.gse.com.ge/sw/static/file/2025_Eng_NOV.pdf` and
+  `https://gse.com.ge/sw/static/file/2019_Eng_21.10.19.pdf` (reported by QA; not yet retrieved by this pipeline).
+  These are candidates, not a complete archive. Phase 1B will inventory snapshots that are discoverable from
+  public links, without brute-forcing file names. Going forward, every version is captured by hashing.
 
 ### 1.2 GSE forecast balances (page 66)
 * Title: "ელექტროენერგიის (სიმძლავრის) საპროგნოზო ბალანსი" - monthly, ~20 pages: supply/consumption summary,
@@ -50,29 +54,34 @@ appear in the Publications page body; they were not audited in Phase 1A.
 * KA and EN entries point to **byte-identical** files (Georgian only).
 * Each forecast is paired with a ministerial order of the Minister of Economy and Sustainable Development:
 
-| Balance year | Order shown by GSE | Nature of order (from order text) |
-|---|---|---|
-| 2019 | 2020-01-08 № 1-1/8 | **Amendment** - new edition of the 2019 balance approved by order 1-1/547 (2018-12-05) |
-| 2020 | 2020-09-30 № 1-1-407 | to be read (Phase 1B) |
-| 2021 | 2021-12-08 № 1-1/530 | to be read (Phase 1B) |
-| 2022 | 2022-09-22 № 1-1/405 | to be read (Phase 1B) |
-| 2023 | 2023-08-18 № 1-1/329 | **Amendment** - new edition of the 2023 balance (Article 13 of order 1-1/601) |
-| 2024 | 2024-06-05 № 1-1/204 | to be read (Phase 1B) |
-| 2025 | 2025-05-22 № 1-1/189 | **Amendment** - new edition of the 2025 balance (Article 15 of order 1-1/601) |
-| 2026 | 2026-01-08 № 1-1/1 | **Original approval** - adds Article 16 approving the 2026 balance |
+| Balance year | Order shown by GSE | Nature of order (read from the order text, 2026-12-20) | Edition label |
+|---|---|---|---|
+| 2019 | 2020-01-08 № 1-1/8 | amends order 1-1/547 (2018-12-05): 2019 balance "in the new attached edition" | revised (per paired order) |
+| 2020 | 2020-09-30 № 1-1/407 | amends order 1-1/601: new edition of the 2020 balance | revised (per paired order) |
+| 2021 | 2021-12-08 № 1-1/530 | amends order 1-1/601 (Article 11): new edition of the 2021 balance | revised (per paired order) |
+| 2022 | 2022-09-22 № 1-1/405 | amends order 1-1/601 (Article 12): new edition of the 2022 balance | revised (per paired order) |
+| 2023 | 2023-08-18 № 1-1/329 | amends order 1-1/601 (Article 13): new edition of the 2023 balance | revised (per paired order) |
+| 2024 | 2024-06-05 № 1-1/204 | amends order 1-1/601 (Article 14): new edition of the 2024 balance | revised (per paired order) |
+| 2025 | 2025-05-22 № 1-1/189 | amends order 1-1/601 (Article 15): new edition of the 2025 balance | revised (per paired order) |
+| 2026 | 2026-01-08 № 1-1/1 | adds Article 16 approving the 2026 balance | original (per paired order) |
 
-**Consequence:** GSE publishes one forecast file per year; for at least 2019, 2023 and 2025 this is most likely
-the *revised* edition, not the original approved forecast. Original approvals (order 1-1/601 of 2019-12-23
-and its amendments; order 1-1/547 of 2018-12-05) are published in the Legislative Herald of Georgia
-(matsne.gov.ge), which has not been accessed (host not allowed in this environment). See DECISIONS D-005.
+**Consequence:** GSE publishes one forecast file per year. For 2019-2025 the paired order is an amendment, so the
+file is most likely the revised edition. GSE does not state that the posted file is the order's attachment, so the
+label is "per paired order", not verified. Original approved editions for 2019-2025 are **not available** from
+GSE or ESCO. Per owner decision D-005, Matsne is not used. This limitation is shown, comparisons are labelled with
+the edition used, and revised editions published after the start of the year are excluded from prospective
+accuracy scores. The orders' dates are approval/signature dates; publication and effective dates are recorded only
+where the order states them (all read so far: "effective upon publication"; the publication date itself is not in
+the PDF).
 Forecast balances before 2019 were not found on GSE.
 
 ## 2. ESCO - Electricity System Commercial Operator (supplementary / validation)
 
 * Index `https://esco.ge/energy-balance/by-year-1`, one page per year (2006-2011 grouped), each linking
   `files/data/Balance/energobalans_{YEAR}_geo.pdf`.
-* Verified files: **2006-2026** (Georgian only). The 2018 page has no link but the file exists at the
-  predictable URL (found by a direct URL probe during discovery; the discovery code only follows links, so 2018 is NOT in the manifest yet - Phase 1B fix).
+* Verified files: **2006-2026** (Georgian only), all 21 in the manifest with SHA-256. The 2018 year page exists
+  in the index but has no PDF link; the audit probes the URL pattern observed for all other years for that single
+  year only, and records provenance `unlinked_probe:<page>` (manifest key `esco:energobalans:2018`).
 * Precision: 3 decimals (GWh); more granular than GSE: individual small HPPs, imports to Abkhazia,
   distribution losses, universal-service / public-service suppliers, free suppliers, direct consumers,
   station self-consumption of idle plants, transit in/out, "Georgia consumption".
@@ -83,15 +92,19 @@ Forecast balances before 2019 were not found on GSE.
 
 | Item | GSE | ESCO | Finding |
 |---|---|---|---|
-| Annual total generation 2020-2026 | e.g. 2025: 13837.7 | 13837.7 | equal at GSE precision |
-| Annual total generation 2019 | 11864.7 | 11856.8 | **7.9 GWh difference** - unexplained, flagged |
+| Annual total generation 2020-2026 (2026 = Jan-Nov) | e.g. 2025: 13837.7 | 13837.7 | equal within rounding tolerance (scripted, `cross_source_gse_vs_esco`) |
+| Annual total generation 2019 | 11864.7 | 11856.8 | **7.9 GWh difference** - unexplained, flagged; month/technology breakdown in Phase 1B; source figures not modified |
 | Hydro grouping, Jan 2025 | "Including Seasonal PPs" = 359.15 incl. "Deregulated" 61.06 | seasonal 298.092 + small 61.061 | classification boundary differs: GSE seasonal **includes** small/deregulated HPPs |
 | Precision | 2 decimals monthly (later years) | 3 decimals | rounding differences expected |
 | Consumption detail | net/total consumption only | consumer categories | ESCO is the only actual-data source for categories found so far |
 
 ESCO figures are never substituted for GSE figures; they are kept as a separate source.
 
-## 4. Redistribution terms
-No explicit licence or terms of reuse were found on the audited GSE or ESCO pages (not exhaustively
-searched). Until clarified, raw documents are **not** committed; only URLs, hashes and validation evidence
-are. See DECISIONS D-004.
+## 4. Redistribution
+Project Owner decision (D-004, 2026-12-20): validated extracted and derived GSE/ESCO data may be published with
+attribution, source URLs, version and reporting periods. Original PDFs are not republished (manifest only).
+
+## 5. Evidence types
+* PDF documents: listed in `data/manifests/source_documents.json` (URL history, SHA-256 per version).
+* GSE HTML tables (pages 126, 67, 224): coverage stated above was read from the page bodies on 2026-12-20 via the
+  API; their content is **not yet hashed or parsed** by the pipeline (Phase 1B).

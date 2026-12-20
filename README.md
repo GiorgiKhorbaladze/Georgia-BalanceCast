@@ -15,4 +15,4 @@ pytest
 python scripts/phase1a_audit.py   # live, polite download of public documents
 ```
 
-Source data belong to their publishers (GSE, ESCO). Licence: not yet selected (pending Project Owner decision).
+Source data: JSC Georgian State Electrosystem (GSE) and ESCO, publicly released; republished with attribution, source URLs and versions (owner decision D-004). Original PDFs are not redistributed. Software licence: not yet selected.

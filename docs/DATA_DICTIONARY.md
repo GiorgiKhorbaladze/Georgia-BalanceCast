@@ -1,6 +1,6 @@
 # Data dictionary (proposed normalized model - Phase 1B)
 
-Status: **proposal**. Phase 1A implements only the raw manifest and the parser's in-memory cell model.
+Status: **proposal**. Phase 1A implements only the raw manifest and the parser's in-memory cell model. Publication of validated data is permitted (D-004).
 
 Storage: one long ("tidy") Parquet table per dataset, partitioned by source and reference year.
 Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`, `grid_losses`, `esco_balance`.
@@ -8,7 +8,7 @@ Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`,
 ## `observations` (one row per published cell)
 | Field | Type | Notes |
 |---|---|---|
-| record_id | string | deterministic hash of (source_doc_sha256, row_no, column) - makes ingestion idempotent |
+| record_id | string | deterministic hash of (source_id, source_document_id incl. language edition, source_document_sha256, page, section_id, original_row_no, column). Including the document identity prevents collisions when byte-identical files are published under several identities (e.g. GSE KA/EN forecast files) |
 | source_id | enum | `gse`, `esco` |
 | source_document_id | string | GSE `file_id` + lang, or ESCO year/url |
 | source_url | string | |
@@ -20,7 +20,9 @@ Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`,
 | forecast_approval_date | date, nullable | from the ministerial order |
 | reference_year / reference_month | int / int nullable | month null for annual column |
 | period_type | enum | month / year / year_to_date |
+| page / section_id | int / string | page number and table/section id for multi-page forecasts |
 | original_row_no | int | row order in source |
+| source_x / source_top | float | PDF coordinates of the token (traceability) |
 | original_label | string | exactly as printed (decoded if legacy font, flag kept) |
 | qualified_label | string | parent-qualified label for sub-rows |
 | indicator_id | string, nullable | mapped stable id (`gen.hydro.total`, `exch.ru.import`, ...) |
@@ -30,7 +32,7 @@ Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`,
 | original_value_text | string, nullable | raw token(s) |
 | original_unit | string | e.g. `Mln.kWh` |
 | value_mwh | decimal, nullable | canonical unit; **null for blank cells** |
-| cell_status | enum | `value`, `blank`, `explicit_zero`, `unparseable` |
+| cell_status | enum | `value`, `blank`, `failed` (parser); `explicit_zero` is derivable from value = 0 |
 | published_decimals | int | for tolerance |
 | quality_flags | list[string] | e.g. `legacy_font_decoded`, `ocr`, `discrepancy:monthly_vs_total` |
 | parser_version | string | |
@@ -39,8 +41,8 @@ Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`,
 ## Registries (versioned CSV, reviewed manually)
 `entities.csv` (plants/units/companies with effective dates), `aliases.csv` (source label -> entity/indicator,
 with source, year range, language and justification), `indicators.csv` (bilingual names, parent, sign convention).
-Distinct entities are never merged by name similarity alone.
+Distinct entities are never merged by name similarity alone. Identifiers are assigned through the reviewed alias registry, never by label text alone.
 
 ## Units
 Canonical MWh. `Mln.kWh` = GWh = 1000 MWh. MW is a capacity unit and is never mixed with energy;
-average MW = MWh / hours of a fully covered period (`parsers/calendar.py`).
+average MW = MWh / nominal calendar hours of a fully covered period (`parsers/calendar.py`). DST: Georgia observed DST in some years before 2005; nominal hours are used, which affects average MW for those months by at most 1 h (about 0.14 %). See D-013.

@@ -1,12 +1,19 @@
 # QA report
 
-Independent QA is performed by ChatGPT. This file records QA findings and their resolution.
-The implementer does not self-approve.
+Independent QA is performed by ChatGPT. The implementer does not self-approve.
 
-| PR | HEAD | Reviewer | Result | Notes |
-|---|---|---|---|---|
-| Phase 1A | (see PR) | pending | pending | |
+| Round | Reviewed HEAD | Result | Link |
+|---|---|---|---|
+| 1 | eb54614e2992ca264d2d782fa98279ade473f92d | CHANGES REQUIRED (3 x P1, P2 items) | PR #2 comment 7884496252 |
+| 2 | (correction round, see PR #2) | pending | |
 
-## Self-checks performed by the implementer (not QA)
-* 47 unit tests pass locally.
-* Live audit run 2026-12-20: 120 documents, 0 failures; 32 GSE actual years parsed and reconciled.
+## Round 1 resolution (implementer's account; to be verified by QA)
+| Finding | Resolution |
+|---|---|
+| P1 cache restore / provenance | `RawStore.ensure_file` re-creates missing/corrupt cache files atomically for unchanged documents; versions keep url+meta, URL history kept, `url_changed` separate from revisions. Tests: fresh cache with committed manifest, corruption repair, URL change |
+| P1 incomplete extraction | strict header (12 unique months + 1 total), mandatory known unit and title year, inventory year match, `failed` cell status, error-severity issues for outside-column/duplicate/non-numeric tokens, 0.40-spacing gap zone. Tests for each case |
+| P1 false passes | per-period findings with operands/tolerance/status; year-specific required rows; `ok_blank_convention` status; not_evaluable on missing rows/failed cells; YTD coverage and out-of-coverage values; audit exits non-zero on any problem. Negative tests for all QA repros |
+| P2 evidence | per-file SHA, per-check counts, findings JSONL, cross-extractor (1560/1560), scripted GSE/ESCO comparison with hashes, visual spot-check table |
+| P2 sources | revision-history statement corrected (legacy snapshots exist); ESCO 2018 in manifest with unlinked provenance; HTML evidence distinguished; orders read and editions labelled |
+| P2 D-004/D-005 | superseded by owner decisions in #1 and applied |
+| P2 architecture | DST treatment (D-013), record id with document identity + page/section/coordinates, no label-only IDs |

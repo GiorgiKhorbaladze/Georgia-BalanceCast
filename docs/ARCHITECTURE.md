@@ -12,7 +12,8 @@ src/balancecast/
   parsers/calendar.py  [impl] KA/EN/legacy month names, leap years, average MW
   parsers/georgian.py  [impl] AcadNusx legacy-font decoding
   parsers/gse_actual.py[impl] coordinate-based parser for GSE actual balance PDFs
-  validation/reconcile.py [impl] monthly-vs-total, component and identity checks
+  validation/reconcile.py [impl] per-period checks with year-specific required rows
+  validation/crosscheck.py [impl] second PDF engine row comparison, GSE vs ESCO
   scheduling.py        [impl] expected-period logic (Asia/Tbilisi, day 20)
   normalize/           [proposed 1B] mapping to observations + registries
   parsers/gse_forecast.py, esco_balance.py, html tables [proposed 1B]
@@ -25,10 +26,11 @@ discover -> download (hash, dedupe) -> parse -> normalize -> validate -> **publi
 -> `data/published/` (Parquet + `status.json`). The Streamlit app reads only `data/published/`.
 
 ## Storage strategy (proposal, D-003)
-* Raw PDFs: not committed (redistribution terms unverified; ~28 MB now, grows yearly). Cached in Actions cache /
-  workflow artifacts; manifest with SHA-256 committed, so any change is detectable and reproducible.
-* Published datasets: Parquet in Git (small: ~25k cells for all GSE actual years), rewritten only when content
-  hash changes, so repeated runs create no commits.
+* Raw PDFs: never committed or republished, including in public Actions artifacts (D-004). Each run re-downloads
+  from the public sources into an ephemeral cache. The committed manifest (URL history, SHA-256 per version) makes
+  every change detectable, and a cache that is missing or corrupt is re-created (`RawStore.ensure_file`).
+* Published datasets: Parquet in Git (about 19k cells for all GSE actual years), with attribution, source URLs and
+  versions, rewritten only when the content hash changes. The manifest's `last_seen` must not trigger commits (1C).
 * Previous dataset versions: retained through Git history plus a machine-readable revision log.
 
 ## Technology choices

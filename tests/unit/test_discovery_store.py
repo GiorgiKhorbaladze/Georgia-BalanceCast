@@ -34,6 +34,10 @@ def test_discover_raises_on_structure_change():
         gse.discover(C(), langs=("en",), pages={"actual_balance": 125})
 
 
+def test_esco_predictable_url():
+    assert esco.predictable_url(2018).endswith("energobalans_2018_geo.pdf")
+
+
 def test_esco_links():
     html = '<a href="https://esco.ge/energy-balance/by-year-1/balance-2025">x</a><a href="files/data/Balance/energobalans_2025_geo.pdf">'
     assert esco.year_pages(html) == ["https://esco.ge/energy-balance/by-year-1/balance-2025"]
@@ -57,6 +61,40 @@ def test_store_new_unchanged_changed_and_idempotent(tmp_path):
     assert len(data["documents"]["k"]["versions"]) == 2  # previous version retained
     s2 = RawStore(tmp_path / "raw", m)
     assert s2.ingest("k", "u", b"%PDF-1 b")["status"] == "unchanged"
+
+
+def test_fresh_cache_with_committed_manifest_restores_file(tmp_path):  # QA P1 repro
+    m = tmp_path / "manifest.json"
+    s = RawStore(tmp_path / "raw1", m)
+    s.ingest("k", "u", b"%PDF-1 a")
+    s.save()
+    fresh = RawStore(tmp_path / "empty_cache", m)  # fresh clone: manifest present, cache empty
+    ev = fresh.ingest("k", "u", b"%PDF-1 a")
+    assert ev["status"] == "unchanged" and ev["cache"] == "written"
+    assert fresh.cached_path(ev["sha256"], "pdf") is not None
+
+
+def test_corrupt_cache_is_repaired(tmp_path):
+    s = RawStore(tmp_path / "raw", tmp_path / "m.json")
+    ev = s.ingest("k", "u", b"%PDF-1 a")
+    p = s.path_for(ev["sha256"], "pdf")
+    p.write_bytes(b"garbage")
+    assert s.cached_path(ev["sha256"], "pdf") is None
+    assert s.ingest("k", "u", b"%PDF-1 a")["cache"] == "repaired"
+    assert p.read_bytes() == b"%PDF-1 a"
+
+
+def test_url_change_is_not_a_content_revision(tmp_path):
+    s = RawStore(tmp_path / "raw", tmp_path / "m.json")
+    s.ingest("k", "https://a/x.pdf", b"%PDF-1 a", meta={"title": "t1"})
+    ev = s.ingest("k", "https://a/y.pdf", b"%PDF-1 a", meta={"title": "t1"})
+    assert ev["status"] == "unchanged" and ev["url_changed"]
+    rec = s.manifest["documents"]["k"]
+    assert [u["url"] for u in rec["urls"]] == ["https://a/x.pdf", "https://a/y.pdf"]
+    assert len(rec["versions"]) == 1 and rec["versions"][0]["url"] == "https://a/x.pdf"
+    ev2 = s.ingest("k", "https://a/y.pdf", b"%PDF-1 b", meta={"title": "t2"})
+    assert ev2["status"] == "changed" and not ev2["url_changed"]
+    assert rec["versions"][1]["meta"] == {"title": "t2"} and rec["versions"][0]["meta"] == {"title": "t1"}
 
 
 def test_store_rejects_html_error_page(tmp_path):

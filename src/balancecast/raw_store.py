@@ -1,14 +1,19 @@
 """Content-addressed local store for raw source documents with a JSON manifest.
 
-* Documents are stored by SHA-256; identical bytes are never stored twice.
-* The manifest records every observed (url -> hash) version with timestamps, so
-  that changed and newly published documents are detected, and older versions
-  are retained.
+* Documents are stored by SHA-256; identical bytes are stored once.
+* Every ingest guarantees that the cached file exists AND matches its digest,
+  also for "unchanged" documents (fresh clone with committed manifest, cache
+  loss or corruption) - files are (re)written atomically.
+* The manifest keeps, per document key, every observed content version and every
+  observed URL with first/last-seen times and the source metadata seen with it.
+  A URL change without a content change is recorded as `url_changed`, not as a revision.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -17,6 +22,10 @@ from .http import sniff_type
 
 def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class RawStore:
@@ -28,30 +37,63 @@ class RawStore:
     def path_for(self, digest: str, ext: str) -> Path:
         return self.root / digest[:2] / f"{digest}.{ext}"
 
+    def ensure_file(self, digest: str, ext: str, content: bytes) -> str:
+        """Make sure the cache holds exactly `content` under `digest`.
+        Returns 'present', 'written' or 'repaired' (existing file was corrupt)."""
+        if sha256(content) != digest:
+            raise ValueError("content does not match digest")
+        p = self.path_for(digest, ext)
+        state = "written"
+        if p.exists():
+            if sha256(p.read_bytes()) == digest:
+                return "present"
+            state = "repaired"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=".tmp-")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(content)
+            os.replace(tmp, p)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+        return state
+
+    def cached_path(self, digest: str, ext: str) -> Path | None:
+        p = self.path_for(digest, ext)
+        return p if p.exists() and sha256(p.read_bytes()) == digest else None
+
     def ingest(self, key: str, url: str, content: bytes, expected: str = "pdf", meta: dict | None = None) -> dict:
-        """Record a downloaded document. Returns an event dict with status
-        new | changed | unchanged. Raises ValueError on unexpected file type."""
+        """Record a downloaded document. Returns an event with
+        status new | changed | unchanged, url_changed flag and cache state.
+        Raises ValueError on unexpected file type (nothing is recorded)."""
         kind = sniff_type(content)
         if kind != expected:
             raise ValueError(f"{url}: expected {expected}, got {kind}")
         digest = sha256(content)
-        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        rec = self.manifest["documents"].setdefault(key, {"url": url, "versions": []})
+        now = _now()
+        rec = self.manifest["documents"].setdefault(key, {"versions": [], "urls": []})
+        rec.setdefault("urls", [])
         versions = rec["versions"]
         if versions and versions[-1]["sha256"] == digest:
             versions[-1]["last_seen"] = now
             status = "unchanged"
         else:
             status = "changed" if versions else "new"
-            versions.append({"sha256": digest, "size": len(content), "first_seen": now, "last_seen": now})
-            p = self.path_for(digest, expected)
-            if not p.exists():
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(content)
-        rec["url"] = url
+            versions.append({"sha256": digest, "size": len(content), "first_seen": now, "last_seen": now,
+                             "url": url, "meta": meta or {}})
+        urls = rec["urls"]
+        url_changed = bool(urls) and urls[-1]["url"] != url
+        if urls and not url_changed:
+            urls[-1]["last_seen"] = now
+        else:
+            urls.append({"url": url, "first_seen": now, "last_seen": now})
+        rec["current_url"] = url
         if meta:
-            rec["meta"] = meta
-        return {"key": key, "status": status, "sha256": digest}
+            rec["current_meta"] = meta
+        cache = self.ensure_file(digest, expected, content)
+        return {"key": key, "status": status, "sha256": digest, "url_changed": url_changed, "cache": cache,
+                "path": str(self.path_for(digest, expected))}
 
     def save(self):
         self.manifest_path.parent.mkdir(parents=True, exist_ok=True)

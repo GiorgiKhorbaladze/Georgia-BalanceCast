@@ -15,3 +15,9 @@ def year_pages(index_html: str) -> list[str]:
 
 def pdf_links(page_html: str, base: str) -> dict[int, str]:
     return {int(y): urljoin(base + "/", href) for href, y in _PDF.findall(page_html)}
+
+
+def predictable_url(year: int) -> str:
+    """Pattern observed for every linked year 2006-2026. Used ONLY for an index year
+    whose page has no link (2018 as of 2026-12-20); provenance is recorded as unlinked."""
+    return f"https://esco.ge/files/data/Balance/energobalans_{year}_geo.pdf"

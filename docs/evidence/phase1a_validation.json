@@ -1,25 +1,56 @@
 {
- "generated_at": "2026-12-20T09:40:29+00:00",
- "parser_version": "gse-actual-pdf/0.1.0",
+ "run": {
+  "started_at": "2026-12-20T09:57:07+00:00",
+  "finished_at": "2026-12-20T09:59:46+00:00",
+  "parser_version": "gse-actual-pdf/0.1.0",
+  "cache_dir_was_empty_at_start": false
+ },
  "documents_discovered": {
   "gse": 100,
-  "esco": 20
+  "esco": 21,
+  "esco_unlinked": {
+   "2018": "unlinked_probe:https://esco.ge/energy-balance/by-year-1/2018-energy-balance"
+  }
  },
  "download_events": {
-  "new": 120
+  "unchanged": 121
  },
+ "cache_events": {
+  "present": 121
+ },
+ "url_changes": [],
  "failures": [],
- "gse_actual_validation": [
+ "summary": {
+  "gse_actual_files_validated": 32,
+  "checks": {
+   "ok": 2521,
+   "ok_blank_convention": 284
+  },
+  "cross_extractor_rows": 1560,
+  "cross_extractor_matched": 1560,
+  "problems": [],
+  "cross_source_differences": [
+   {
+    "year": 2019,
+    "indicator": "total generation, annual",
+    "gse_gwh": "11864.7",
+    "esco_gwh": "11856.8",
+    "diff_gwh": "7.9",
+    "tolerance": "0.10",
+    "gse_sha256": "eb6d37ca4aedff38a21a0011df7b91b00fc2e5b42f038155f9b4d5f701377b73",
+    "esco_sha256": "eac02b41e98825d676b8ac7e8348215bf521acce456c75e7b871b8f641fbe1dc",
+    "status": "differs (flagged, not adjusted)"
+   }
+  ]
+ },
+ "gse_actual_files": [
   {
    "file_id": 215,
-   "title": "1995",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6Y3S1A1HX82WBMCA8SNN39.pdf",
+   "sha256": "db7db7ea2ecb2b31ed10c57f52f1ef412568a077ea1a5b4d1319332c2746efdb",
    "year": 1995,
    "unit": "Mln.kWh",
-   "rows": 41,
-   "cells_total": 533,
-   "cells_with_value": 533,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -33,26 +64,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 41
+   "total_column": "year",
+   "rows": 41,
+   "cells": {
+    "value": 533
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.00"
+   "checks_total": {
+    "ok": 80
+   },
+   "cross_extractor": {
+    "rows": 41,
+    "matched": 41,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 216,
-   "title": "1996",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6Y5KKVSY0N1Z27SXVB7457.pdf",
+   "sha256": "3d3d062392543205d8a2bedf720fce4d3a599fdc67c8cb149e71705e934a5d65",
    "year": 1996,
    "unit": "Mln.kWh",
-   "rows": 41,
-   "cells_total": 533,
-   "cells_with_value": 532,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -66,26 +114,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 41
+   "total_column": "year",
+   "rows": 41,
+   "cells": {
+    "value": 532,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 40,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 79,
+    "ok_blank_convention": 1
+   },
+   "cross_extractor": {
+    "rows": 41,
+    "matched": 41,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 217,
-   "title": "1997",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YHM00GAYDBW6Z2A695WYA.pdf",
+   "sha256": "c410444b7eced6107c0f0547941fee3ed920d399eaff636e035d1aa9670388cb",
    "year": 1997,
    "unit": "Mln.kWh",
-   "rows": 41,
-   "cells_total": 533,
-   "cells_with_value": 533,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -99,26 +167,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 41
+   "total_column": "year",
+   "rows": 41,
+   "cells": {
+    "value": 533
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 80
+   },
+   "cross_extractor": {
+    "rows": 41,
+    "matched": 41,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 218,
-   "title": "1998",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YK5YG42FWSZH1PAJG0JC7.pdf",
+   "sha256": "8b9436c9f9a6a8e495cc53a0550ba6fbcd20f2f143cc5d79cd9f6e08bd310004",
    "year": 1998,
    "unit": "Mln.kWh",
-   "rows": 41,
-   "cells_total": 533,
-   "cells_with_value": 532,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -132,26 +217,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 41
+   "total_column": "year",
+   "rows": 41,
+   "cells": {
+    "value": 532,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 40,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 78,
+    "ok_blank_convention": 2
+   },
+   "cross_extractor": {
+    "rows": 41,
+    "matched": 41,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 219,
-   "title": "1999",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YPFB4C7VVP03WBF4AHZBZ.pdf",
+   "sha256": "92caef065f8cf81deb9e9c74d4c76137a588910c5ec1c0b6700d82e56bec2dc3",
    "year": 1999,
    "unit": "Mln.kWh",
-   "rows": 41,
-   "cells_total": 533,
-   "cells_with_value": 533,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -165,26 +271,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 41
+   "total_column": "year",
+   "rows": 41,
+   "cells": {
+    "value": 533
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 80
+   },
+   "cross_extractor": {
+    "rows": 41,
+    "matched": 41,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 220,
-   "title": "2000",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YR38JAK7VGRR61M2VHCMG.pdf",
+   "sha256": "b12b51ac5e6f1d47b956939681c3a260b1c65a9538e768a4af2dce27e71bcd40",
    "year": 2000,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 544,
-   "cells_blank": 2,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -198,26 +321,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 544,
+    "blank": 2
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 80,
+    "ok_blank_convention": 1
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 221,
-   "title": "2001",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YVPXR06DMTM7WP7KWGQH6.pdf",
+   "sha256": "99cf3fbc915f512ead6aa6c38d03bfc5d83dae29d9a04f3e90adc010a67c6ffd",
    "year": 2001,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 546,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -231,26 +374,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 546
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 42
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 81
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 222,
-   "title": "2002",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YWW5W7B7E0054AW02BYNP.pdf",
+   "sha256": "f24ba8f5e7c25949dd637100f4d66134b09f733f5ac7e3c7d08354181330db8a",
    "year": 2002,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 545,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -264,26 +424,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 545,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 80,
+    "ok_blank_convention": 1
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 223,
-   "title": "2003",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YYBX8P9JT2RN8VHC8GTPV.pdf",
+   "sha256": "1227d416489e7c322564ceac39f3252a7747bae373c5f7849804df550be0a3b1",
    "year": 2003,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 544,
-   "cells_blank": 2,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -297,26 +477,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 544,
+    "blank": 2
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 40,
+     "ok_blank_convention": 2
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 78,
+    "ok_blank_convention": 3
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 224,
-   "title": "2004",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6YZK9EAYES4BKET8P6F7NX.pdf",
+   "sha256": "68698b3eb6530775c75fe06e8edc97a653d4cd9d2279a4255c1cdcc6dcc14500",
    "year": 2004,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 545,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -330,26 +531,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 545,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 41,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 80,
+    "ok_blank_convention": 1
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 225,
-   "title": "2005",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6Z1BKM8SV75B1KZ0F6NETZ.pdf",
+   "sha256": "ac10dbba1439573dbcc96b4f9eedb239d10325557e654f07cf28a4d4bfab4665",
    "year": 2005,
    "unit": "Mln.kWh",
-   "rows": 42,
-   "cells_total": 546,
-   "cells_with_value": 546,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -363,26 +584,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 42
+   "total_column": "year",
+   "rows": 42,
+   "cells": {
+    "value": 546
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 42
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 81
+   },
+   "cross_extractor": {
+    "rows": 42,
+    "matched": 42,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 226,
-   "title": "2006",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6Z2FNXQ76RHM4APSB12F0F.pdf",
+   "sha256": "cbcec347c91025e7fcc530265f14184f5ed5f8fdccc97982fe99f56898b10f71",
    "year": 2006,
    "unit": "Mln.kWh",
-   "rows": 43,
-   "cells_total": 559,
-   "cells_with_value": 559,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -396,26 +634,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 43
+   "total_column": "year",
+   "rows": 43,
+   "cells": {
+    "value": 559
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 43
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 82
+   },
+   "cross_extractor": {
+    "rows": 43,
+    "matched": 43,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 227,
-   "title": "2007",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6ZHZK1V3CQE4NG9H7VEA8Q.pdf",
+   "sha256": "f0b51a28f0e5e4e4d2a6f5b350fce863081c5fa0db87e05dfc556a0473d5d203",
    "year": 2007,
    "unit": "Mln.kWh",
-   "rows": 43,
-   "cells_total": 559,
-   "cells_with_value": 559,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -429,26 +684,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 43
+   "total_column": "year",
+   "rows": 43,
+   "cells": {
+    "value": 559
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 43
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 82
+   },
+   "cross_extractor": {
+    "rows": 43,
+    "matched": 43,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 228,
-   "title": "2008",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6ZK10RDNH39DW15XX09P8X.pdf",
+   "sha256": "01532ffc13133d4f3e787d31674184df23077d166ef98438664e1b391f1bd8e1",
    "year": 2008,
    "unit": "Mln.kWh",
-   "rows": 46,
-   "cells_total": 598,
-   "cells_with_value": 598,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -462,26 +734,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 46
+   "total_column": "year",
+   "rows": 46,
+   "cells": {
+    "value": 598
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 46
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 85
+   },
+   "cross_extractor": {
+    "rows": 46,
+    "matched": 46,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 229,
-   "title": "2009",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6ZQFRG78JS2J9BTAWDWA08.pdf",
+   "sha256": "0d6fe30ef86b2c1af308fcc5febf18d4f4e657d4b108a3e689d20269c80cfffa",
    "year": 2009,
    "unit": "Mln.kWh",
-   "rows": 45,
-   "cells_total": 585,
-   "cells_with_value": 585,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -495,26 +784,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 45
+   "total_column": "year",
+   "rows": 45,
+   "cells": {
+    "value": 585
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 45
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.0003"
+   "checks_total": {
+    "ok": 84
+   },
+   "cross_extractor": {
+    "rows": 45,
+    "matched": 45,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 230,
-   "title": "2010",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6ZS2NYWAXNFQMDBC908JDN.pdf",
+   "sha256": "cd5d6c5d89ce066e36a6b131b038dfee87061cde6969acefb7935a37989030b0",
    "year": 2010,
    "unit": "Mln.kWh",
-   "rows": 43,
-   "cells_total": 559,
-   "cells_with_value": 559,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -528,26 +834,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 43
+   "total_column": "year",
+   "rows": 43,
+   "cells": {
+    "value": 559
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 43
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 82
+   },
+   "cross_extractor": {
+    "rows": 43,
+    "matched": 43,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 231,
-   "title": "2011",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN6ZT8DBT80AA61DV7YZJFJD.pdf",
+   "sha256": "00c73b0a77483f109ac49ed80c7a3f5b34bbb1fa4fc992284ef84072f826f153",
    "year": 2011,
    "unit": "Mln.kWh",
-   "rows": 44,
-   "cells_total": 572,
-   "cells_with_value": 571,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -561,26 +884,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 44
+   "total_column": "year",
+   "rows": 44,
+   "cells": {
+    "value": 571,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 43,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.000"
+   "checks_total": {
+    "ok": 81,
+    "ok_blank_convention": 2
+   },
+   "cross_extractor": {
+    "rows": 44,
+    "matched": 44,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 232,
-   "title": "2012",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN706RSAV67NT3FRPHMX12SK.pdf",
+   "sha256": "67be783d634e2bb106aa33ed620d6de0959465f5d4ccf95a10e9b1e4a57b036b",
    "year": 2012,
    "unit": "Mln.kWh",
-   "rows": 46,
-   "cells_total": 598,
-   "cells_with_value": 597,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -594,26 +938,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 46
+   "total_column": "year",
+   "rows": 46,
+   "cells": {
+    "value": 597,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 45,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.1"
+   "checks_total": {
+    "ok": 83,
+    "ok_blank_convention": 2
+   },
+   "cross_extractor": {
+    "rows": 46,
+    "matched": 46,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 233,
-   "title": "2013",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN707GGFFXBAD8QSVEW7RW4S.pdf",
+   "sha256": "7c2c1129c7a3adf2bc1abfc3d3080fbdb88f28fa5f7cc5fbd397503255b3d786",
    "year": 2013,
    "unit": "Mln.kWh",
-   "rows": 45,
-   "cells_total": 585,
-   "cells_with_value": 584,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -627,26 +992,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 45
+   "total_column": "year",
+   "rows": 45,
+   "cells": {
+    "value": 584,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 44,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.007"
+   "checks_total": {
+    "ok": 82,
+    "ok_blank_convention": 2
+   },
+   "cross_extractor": {
+    "rows": 45,
+    "matched": 45,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 234,
-   "title": "2014",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN7089YAQWHYYYC4WHCS8PGW.pdf",
+   "sha256": "e4e97e3e2373af807eb17dc871cf142083efc7001421593a30de6a5dfc9c5d34",
    "year": 2014,
    "unit": "Mln.kWh",
-   "rows": 46,
-   "cells_total": 598,
-   "cells_with_value": 597,
-   "cells_blank": 1,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -660,26 +1046,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 46
+   "total_column": "year",
+   "rows": 46,
+   "cells": {
+    "value": 597,
+    "blank": 1
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 45,
+     "ok_blank_convention": 1
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.007"
+   "checks_total": {
+    "ok": 83,
+    "ok_blank_convention": 2
+   },
+   "cross_extractor": {
+    "rows": 46,
+    "matched": 46,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 235,
-   "title": "2015",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN7097PZ2SX901SR52W0AV8J.pdf",
+   "sha256": "82b18aaf980987bd052edea531060171484af358e7c68046c052fe5cb855dc79",
    "year": 2015,
    "unit": "Mln.kWh",
-   "rows": 47,
-   "cells_total": 611,
-   "cells_with_value": 611,
-   "cells_blank": 0,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -693,26 +1100,43 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 47
+   "total_column": "year",
+   "rows": 47,
+   "cells": {
+    "value": 611
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 47
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.0076"
+   "checks_total": {
+    "ok": 86
+   },
+   "cross_extractor": {
+    "rows": 47,
+    "matched": 47,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 236,
-   "title": "2016",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70A79PBAZFNB5AZFG69NXG.pdf",
+   "sha256": "4c52738f3c8e246dc44b52a198e266d6c3fa59c40f568d25d81f198e5d51c289",
    "year": 2016,
    "unit": "Mln.kWh",
-   "rows": 50,
-   "cells_total": 650,
-   "cells_with_value": 639,
-   "cells_blank": 11,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -726,26 +1150,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 50
+   "total_column": "year",
+   "rows": 50,
+   "cells": {
+    "value": 639,
+    "blank": 11
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 48,
+     "ok_blank_convention": 2
+    },
+    "generation_by_technology": {
+     "ok_blank_convention": 10,
+     "ok": 3
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.1"
+   "checks_total": {
+    "ok": 77,
+    "ok_blank_convention": 12
+   },
+   "cross_extractor": {
+    "rows": 50,
+    "matched": 50,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 237,
-   "title": "2017",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70B1YSN0ME52DTV2QATNEY.pdf",
+   "sha256": "9882fe39c2ba96aac3ad21505e309d5581564c5565282e409bc314094c767a8f",
    "year": 2017,
    "unit": "Mln.kWh",
-   "rows": 56,
-   "cells_total": 728,
-   "cells_with_value": 616,
-   "cells_blank": 112,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -759,26 +1204,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 56
+   "total_column": "year",
+   "rows": 56,
+   "cells": {
+    "value": 616,
+    "blank": 112
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 35,
+     "ok_blank_convention": 21
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.1"
+   "checks_total": {
+    "ok": 74,
+    "ok_blank_convention": 21
+   },
+   "cross_extractor": {
+    "rows": 56,
+    "matched": 56,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 238,
-   "title": "2018",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70C02C3PBV6P6KRW0RR8ZC.pdf",
+   "sha256": "859d33e6a82fa1445dd984572fb06a409312646cadb9198b231942b754e0645a",
    "year": 2018,
    "unit": "Mln.kWh",
-   "rows": 58,
-   "cells_total": 754,
-   "cells_with_value": 582,
-   "cells_blank": 172,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -792,26 +1257,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 58
+   "total_column": "year",
+   "rows": 58,
+   "cells": {
+    "value": 582,
+    "blank": 172
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 34,
+     "ok_blank_convention": 24
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.037"
+   "checks_total": {
+    "ok": 73,
+    "ok_blank_convention": 24
+   },
+   "cross_extractor": {
+    "rows": 58,
+    "matched": 58,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 239,
-   "title": "2019",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70CQQVD8W44YMEDQ8F8F9Q.pdf",
+   "sha256": "eb6d37ca4aedff38a21a0011df7b91b00fc2e5b42f038155f9b4d5f701377b73",
    "year": 2019,
    "unit": "Mln.kWh",
-   "rows": 61,
-   "cells_total": 793,
-   "cells_with_value": 613,
-   "cells_blank": 180,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -825,26 +1310,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 61
+   "total_column": "year",
+   "rows": 61,
+   "cells": {
+    "value": 613,
+    "blank": 180
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 36,
+     "ok_blank_convention": 25
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.100"
+   "checks_total": {
+    "ok": 75,
+    "ok_blank_convention": 25
+   },
+   "cross_extractor": {
+    "rows": 61,
+    "matched": 61,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 240,
-   "title": "2020",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70DG3KAAC2TT3TVCMV3SV9.pdf",
+   "sha256": "a34bbf9c7c612a8581cfd06f4b53de7bcf95f669919a0401bd871d9ffc1cca34",
    "year": 2020,
    "unit": "Mln.kWh",
-   "rows": 61,
-   "cells_total": 793,
-   "cells_with_value": 625,
-   "cells_blank": 168,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -858,26 +1363,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 61
+   "total_column": "year",
+   "rows": 61,
+   "cells": {
+    "value": 625,
+    "blank": 168
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 36,
+     "ok_blank_convention": 25
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.054"
+   "checks_total": {
+    "ok": 75,
+    "ok_blank_convention": 25
+   },
+   "cross_extractor": {
+    "rows": 61,
+    "matched": 61,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 241,
-   "title": "2021",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70E3B1J5RTY0Y5PBATEP34.pdf",
+   "sha256": "f1529b80cd0e4c455aa4f28ca00a65a6993a023b2ac8901d9db3e5dd22ad17c9",
    "year": 2021,
    "unit": "Mln.kWh",
-   "rows": 60,
-   "cells_total": 780,
-   "cells_with_value": 633,
-   "cells_blank": 147,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -891,26 +1416,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 60
+   "total_column": "year",
+   "rows": 60,
+   "cells": {
+    "value": 633,
+    "blank": 147
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 37,
+     "ok_blank_convention": 23
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.02"
+   "checks_total": {
+    "ok": 76,
+    "ok_blank_convention": 23
+   },
+   "cross_extractor": {
+    "rows": 60,
+    "matched": 60,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 242,
-   "title": "2022",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70ETD05KKSNTG66GHMWZ1W.pdf",
+   "sha256": "fd4d815f8b6c03b594eb407f13085f0d9f3f2ec7d5e04b6e54340ee3ecab3d05",
    "year": 2022,
    "unit": "Mln.kWh",
-   "rows": 60,
-   "cells_total": 780,
-   "cells_with_value": 633,
-   "cells_blank": 147,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -924,28 +1469,57 @@
     "11",
     "12"
    ],
-   "parser_warnings": [
-    "repeated row label 'From Armenia to Turkey': stored as 'From Armenia to Turkey [2]'"
+   "total_column": "year",
+   "rows": 60,
+   "cells": {
+    "value": 633,
+    "blank": 147
+   },
+   "parser_issues": [
+    {
+     "severity": "warning",
+     "code": "repeated_label",
+     "message": "stored as 'From Armenia to Turkey [2]'",
+     "row_label": "From Armenia to Turkey",
+     "column": null,
+     "x": null,
+     "top": null
+    }
    ],
-   "monthly_vs_total": {
-    "ok": 60
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 35,
+     "ok_blank_convention": 25
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_checks": {
-    "ok": 26
+   "checks_total": {
+    "ok": 73,
+    "ok_blank_convention": 26
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.022"
+   "cross_extractor": {
+    "rows": 60,
+    "matched": 60,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 243,
-   "title": "2023",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70FTQPAPHSSDM09PP7WJ2C.pdf",
+   "sha256": "4358f66f93ec7527a566063117fb1e9cdcd675bd6669b76012e3c1e67f24de9b",
    "year": 2023,
    "unit": "Mln.kWh",
-   "rows": 59,
-   "cells_total": 767,
-   "cells_with_value": 616,
-   "cells_blank": 151,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -959,26 +1533,46 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 59
+   "total_column": "year",
+   "rows": 59,
+   "cells": {
+    "value": 616,
+    "blank": 151
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 35,
+     "ok_blank_convention": 24
+    },
+    "generation_by_technology": {
+     "ok": 13
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.104"
+   "checks_total": {
+    "ok": 74,
+    "ok_blank_convention": 24
+   },
+   "cross_extractor": {
+    "rows": 59,
+    "matched": 59,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 244,
-   "title": "2024",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70GCQYVVZDDW8TQ3M6MD9H.pdf",
+   "sha256": "e671bbd8b4d84de435b28051cb27d245cdd2eae3a47e8a6b01052919de711c48",
    "year": 2024,
    "unit": "Mln.kWh",
-   "rows": 60,
-   "cells_total": 780,
-   "cells_with_value": 649,
-   "cells_blank": 131,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -992,26 +1586,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 60
+   "total_column": "year",
+   "rows": 60,
+   "cells": {
+    "value": 649,
+    "blank": 131
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 35,
+     "ok_blank_convention": 25
+    },
+    "generation_by_technology": {
+     "ok": 12,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.01"
+   "checks_total": {
+    "ok": 73,
+    "ok_blank_convention": 26
+   },
+   "cross_extractor": {
+    "rows": 60,
+    "matched": 60,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 245,
-   "title": "2025",
+   "url": "https://admin.gse.com.ge/storage/uploads/content_files/01KN70H1NBQP8DGVEAMPBFH8TX.pdf",
+   "sha256": "d44a73f196a73f60cf40718a7d7dba4992feca46d1eacd5cc8fbb271cae636b1",
    "year": 2025,
    "unit": "Mln.kWh",
-   "rows": 63,
-   "cells_total": 819,
-   "cells_with_value": 678,
-   "cells_blank": 141,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -1025,26 +1640,47 @@
     "11",
     "12"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 63
+   "total_column": "year",
+   "rows": 63,
+   "cells": {
+    "value": 678,
+    "blank": 141
    },
-   "component_checks": {
-    "ok": 26
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 37,
+     "ok_blank_convention": 26
+    },
+    "generation_by_technology": {
+     "ok_blank_convention": 7,
+     "ok": 6
+    },
+    "hydro_groups": {
+     "ok": 13
+    },
+    "national_identity": {
+     "ok": 13
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.01"
+   "checks_total": {
+    "ok": 69,
+    "ok_blank_convention": 33
+   },
+   "cross_extractor": {
+    "rows": 63,
+    "matched": 63,
+    "mismatched": [],
+    "not_found": []
+   }
   },
   {
    "file_id": 365,
-   "title": "2026",
+   "url": "https://admin.gse.com.ge/storage/files/shares/content_files/2026_11_Eng.pdf",
+   "sha256": "d1456dac63862607352ffd6852f950f2e36dff120db57c38638440c0d0b613f7",
    "year": 2026,
    "unit": "Mln.kWh",
-   "rows": 67,
-   "cells_total": 871,
-   "cells_with_value": 641,
-   "cells_blank": 230,
-   "months_with_total_generation": [
+   "expected_months": [
     "01",
     "02",
     "03",
@@ -1057,15 +1693,129 @@
     "10",
     "11"
    ],
-   "parser_warnings": [],
-   "monthly_vs_total": {
-    "ok": 67
+   "total_column": "year_to_date",
+   "rows": 67,
+   "cells": {
+    "value": 641,
+    "blank": 230
    },
-   "component_checks": {
-    "ok": 24
+   "parser_issues": [],
+   "checks_by_type": {
+    "monthly_sum_vs_total": {
+     "ok": 40,
+     "ok_blank_convention": 27
+    },
+    "generation_by_technology": {
+     "ok": 11,
+     "ok_blank_convention": 1
+    },
+    "hydro_groups": {
+     "ok": 12
+    },
+    "national_identity": {
+     "ok": 12
+    }
    },
-   "component_discrepancies": [],
-   "national_identity_max_abs_diff_gwh": "0.065"
+   "checks_total": {
+    "ok": 75,
+    "ok_blank_convention": 28
+   },
+   "cross_extractor": {
+    "rows": 67,
+    "matched": 67,
+    "mismatched": [],
+    "not_found": []
+   }
+  }
+ ],
+ "cross_source_gse_vs_esco": [
+  {
+   "year": 2019,
+   "indicator": "total generation, annual",
+   "gse_gwh": "11864.7",
+   "esco_gwh": "11856.8",
+   "diff_gwh": "7.9",
+   "tolerance": "0.10",
+   "gse_sha256": "eb6d37ca4aedff38a21a0011df7b91b00fc2e5b42f038155f9b4d5f701377b73",
+   "esco_sha256": "eac02b41e98825d676b8ac7e8348215bf521acce456c75e7b871b8f641fbe1dc",
+   "status": "differs (flagged, not adjusted)"
+  },
+  {
+   "year": 2020,
+   "indicator": "total generation, annual",
+   "gse_gwh": "11159.8",
+   "esco_gwh": "11159.8",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "a34bbf9c7c612a8581cfd06f4b53de7bcf95f669919a0401bd871d9ffc1cca34",
+   "esco_sha256": "998b591e7a97242be488f2334fac09dac1b1300398c42269999cf51a77afcc51",
+   "status": "agree"
+  },
+  {
+   "year": 2021,
+   "indicator": "total generation, annual",
+   "gse_gwh": "12645.0",
+   "esco_gwh": "12645.0",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "f1529b80cd0e4c455aa4f28ca00a65a6993a023b2ac8901d9db3e5dd22ad17c9",
+   "esco_sha256": "3d82b80617f50cb47639b182280973f61c38156512802a143a2d68b1946a00ea",
+   "status": "agree"
+  },
+  {
+   "year": 2022,
+   "indicator": "total generation, annual",
+   "gse_gwh": "14246.6",
+   "esco_gwh": "14246.6",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "fd4d815f8b6c03b594eb407f13085f0d9f3f2ec7d5e04b6e54340ee3ecab3d05",
+   "esco_sha256": "4d96e048d7e5581345d256bd6a8c52d0683a8aaff3ef82301314fcdeab6177ba",
+   "status": "agree"
+  },
+  {
+   "year": 2023,
+   "indicator": "total generation, annual",
+   "gse_gwh": "14395.8",
+   "esco_gwh": "14395.8",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "4358f66f93ec7527a566063117fb1e9cdcd675bd6669b76012e3c1e67f24de9b",
+   "esco_sha256": "a6db3f0adec6e55a32f968e54853cfc250cfa2c4a33720c7c11dcee63203951a",
+   "status": "agree"
+  },
+  {
+   "year": 2024,
+   "indicator": "total generation, annual",
+   "gse_gwh": "14234.14",
+   "esco_gwh": "14234.1",
+   "diff_gwh": "0.04",
+   "tolerance": "0.055",
+   "gse_sha256": "e671bbd8b4d84de435b28051cb27d245cdd2eae3a47e8a6b01052919de711c48",
+   "esco_sha256": "46e653c270756507f912dfa3a345bef0309d770b0cffd18defab319454ed7a4c",
+   "status": "agree"
+  },
+  {
+   "year": 2025,
+   "indicator": "total generation, annual",
+   "gse_gwh": "13837.7",
+   "esco_gwh": "13837.7",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "d44a73f196a73f60cf40718a7d7dba4992feca46d1eacd5cc8fbb271cae636b1",
+   "esco_sha256": "c97c42940084b767fc6b818b6beaa2d0da8ebfa888fbd8f29753a000bff87666",
+   "status": "agree"
+  },
+  {
+   "year": 2026,
+   "indicator": "total generation, annual (YTD)",
+   "gse_gwh": "12663.8",
+   "esco_gwh": "12663.8",
+   "diff_gwh": "0.0",
+   "tolerance": "0.10",
+   "gse_sha256": "d1456dac63862607352ffd6852f950f2e36dff120db57c38638440c0d0b613f7",
+   "esco_sha256": "b6c3377bce3b9f9f9587adca77d27bdce9edb1e82a122916f6df5a01bd64e13c",
+   "status": "agree"
   }
  ]
 }
