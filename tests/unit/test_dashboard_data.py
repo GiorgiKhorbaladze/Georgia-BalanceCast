@@ -123,3 +123,10 @@ def test_month_value_blank_vs_published():
     d = D.load_observations()
     assert month_value(d, "gen.total", 2026, 12) is None
     assert month_value(d, "gen.total", 2026, 11) > 0
+
+
+def test_author_avatar_is_embedded():
+    pytest.importorskip("streamlit")
+    from balancecast.dashboard.app import avatar_img
+    tag = avatar_img("en", 56)
+    assert tag.startswith('<img class="bc-avatar" src="data:image/jpeg;base64,') and 'alt="Giorgi Khorbaladze"' in tag
