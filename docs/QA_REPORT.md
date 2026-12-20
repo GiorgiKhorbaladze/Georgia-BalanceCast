@@ -59,3 +59,14 @@ Round 1 (CHANGES REQUIRED) resolution, implementer's account, to be verified by 
 * P2 edition/units: full listing date, action/class/phrase rules, eligibility rule, character-level unit check.
 * D-021 adopted: all editions not eligible; 2026 descriptive only.
 Regression tests in `tests/unit/test_gse_forecast.py`.
+
+Round 2 (CHANGES REQUIRED, one P2) resolution, implementer's account, to be verified by QA:
+* Per-edition `content_sha256` over the exact published CSV text, compared on every build; a same-count value
+  change and a same-count reassignment between columns now fail (`coverage:same_file_output_changed`, field
+  `content_sha256`). Baseline digests were taken from the committed CSVs at 5067ff6 via `git show`, not from a rebuild.
+* `--accept-revision` is refused (`coverage:revision_without_retrievable_baseline`) unless HEAD holds the baseline
+  coverage byte for byte; the previous digest is kept in `previous_revisions`.
+* Hardening: `structure:page_without_cells`, `structure:duplicate_cell`.
+* Carried forward to Phase 1C (not implemented here): the public updater must publish one validated commit after all
+  files succeed (per-file `os.replace` is not a multi-file transaction); prospective scoring additionally needs
+  proven as-issued timing, not only an approval date before 1 January.

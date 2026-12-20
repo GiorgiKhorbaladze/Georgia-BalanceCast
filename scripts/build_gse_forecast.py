@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 from decimal import Decimal
 import csv
+import hashlib
+import io
 import json
 import os
 import shutil
@@ -51,6 +53,36 @@ def git_head(root: Path) -> str | None:
                               check=True).stdout.strip()
     except Exception:
         return None
+
+
+def committed_file(root: Path, ref: str, path: Path) -> bytes | None:
+    """Bytes of `path` as committed at `ref`, or None if not retrievable."""
+    try:
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        return subprocess.run(["git", "-C", str(root), "show", f"{ref}:{rel}"], capture_output=True,
+                              check=True).stdout
+    except Exception:
+        return None
+
+
+def baseline_ref(root: Path, baseline: Path) -> str | None:
+    """HEAD, if HEAD verifiably holds the baseline coverage byte for byte (so the superseded snapshot, coverage and
+    CSVs, stays retrievable from Git); otherwise None, and no revision can be accepted."""
+    ref = git_head(root)
+    if ref and baseline.exists() and committed_file(root, ref, baseline) == baseline.read_bytes():
+        return ref
+    return None
+
+
+def year_csv(records: list[dict], y: int) -> str:
+    """The exact published text of `observations_{y}.csv` (its SHA-256 is the edition's content digest)."""
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, list(records[0]), lineterminator="\n")
+    w.writeheader()
+    for r in records:
+        if r["reference_year"] == y:
+            w.writerow({k: ("" if v is None else v) for k, v in r.items()})
+    return buf.getvalue()
 
 
 # Like-for-like rows of the forecast balance page (supply table) and the accepted actual dataset.
@@ -192,10 +224,24 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
     ids = [r["record_id"] for r in records]
     if len(ids) != len(set(ids)):
         problems.append({"problem": "record_id_collision"})
+    # content digest: every cell's identity, raw and canonical value, unit, status, flags and provenance, so an
+    # unchanged source file must give byte-identical published records (QA round 2)
+    texts = {y: year_csv(records, y) for y in sorted({r["reference_year"] for r in records})}
+    for y, txt in texts.items():
+        coverage[str(y)]["content_sha256"] = hashlib.sha256(txt.encode("utf-8")).hexdigest()
     if baseline.exists():
         prev = json.loads(baseline.read_text())["years"]
-        problems += compare_coverage(prev, coverage, accept, git_head(root),
-                                     __import__("datetime").date.today().isoformat())
+        ref = baseline_ref(root, baseline)
+        for y, e in prev.items():
+            if "content_sha256" not in e:
+                # one-time migration: the digest of the reviewed, committed CSV at the verified baseline commit,
+                # never of the rebuilt output
+                b = committed_file(root, ref, baseline.parent / f"observations_{y}.csv") if ref else None
+                if b is None:
+                    problems.append({"year": int(y), "problem": "coverage:content_baseline_unavailable"})
+                else:
+                    e["content_sha256"] = hashlib.sha256(b).hexdigest()
+        problems += compare_coverage(prev, coverage, accept, ref, __import__("datetime").date.today().isoformat())
     elif not bootstrap:
         problems.append({"problem": "coverage:baseline_missing", "path": str(baseline)})
     if problems:
@@ -206,13 +252,8 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
     final, out = out, out.parent / (out.name + ".staging")
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    for y in sorted({r["reference_year"] for r in records}):  # one file per edition year (review size)
-        with open(out / f"observations_{y}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, list(records[0]), lineterminator="\n")
-            w.writeheader()
-            for r in records:
-                if r["reference_year"] == y:
-                    w.writerow({k: ("" if v is None else v) for k, v in r.items()})
+    for y, txt in texts.items():  # one file per edition year (review size)
+        (out / f"observations_{y}.csv").write_bytes(txt.encode("utf-8"))
     comp = compare_with_actuals(records, root / "data" / "published" / "gse_actual_balance" / "observations.csv")
     with open(out / "forecast_vs_actual.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, list(comp[0]), lineterminator="\n")

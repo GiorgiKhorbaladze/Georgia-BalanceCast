@@ -308,7 +308,7 @@ def _patch_builder(monkeypatch, m):
     monkeypatch.setattr(m.RawStore, "cached_path", lambda self, sha, ext: Path(sha + ".pdf"))
     # the one-page synthetic edition is not a complete 4 x 5 edition; structure is tested separately below
     monkeypatch.setattr(m, "structure_problems", lambda p, sha, notes: ([], []))
-    monkeypatch.setattr(m, "git_head", lambda root: "abc123")
+    monkeypatch.setattr(m, "baseline_ref", lambda root, baseline: "abc123")
 
 
 def _build(tmp_path, monkeypatch, root, bootstrap=True, accept=()):
@@ -593,3 +593,71 @@ def test_units_from_characters():
         check_units(p, 1, _chars([(10, "(გვტსთ)")]))                                # altered unit fails
     with pytest.raises(StructureError):
         check_units(p, 1, _chars([(10, "(მლნკვტსთ) (მგვტ)")]))                      # capacity unit on annual page
+
+
+# ---------- QA round 2 regressions ----------
+m = _builder()
+
+
+def _digest(p, y=2021):
+    import hashlib
+    doc = {"file_id": 1, "url": "u", "sha256": "s", "source_version": 1, "retrieved_at": "t"}
+    recs = observations(p, doc, ED | {"order_no": "1-1/1"})
+    return hashlib.sha256(m.year_csv(recs, y).encode()).hexdigest()
+
+
+def _cov(p):
+    ed = {"balance_file_id": 1, "order_file_id": 2, "order_no": "1-1/1", "order_date": "2026-01-08",
+          "edition_class": "original"}
+    return coverage_entry(p, ed, "s", "o") | {"content_sha256": _digest(p)}
+
+
+def test_same_file_changed_value_with_same_counts_fails():
+    base = _full_edition()
+    changed = _full_edition()
+    c = next(c for c in changed.cells if c.status == "value")
+    changed.cells[changed.cells.index(c)] = c._replace(raw="101", value=Decimal("101")) if hasattr(c, "_replace") \
+        else __import__("dataclasses").replace(c, raw="101", value=Decimal("101"))
+    a, b = _cov(base), _cov(changed)
+    assert {k: v for k, v in a.items() if k != "content_sha256"} == {k: v for k, v in b.items() if k != "content_sha256"}
+    probs = compare_coverage({"2021": a}, {"2021": b}, set(), "g", "d")
+    assert probs[0]["problem"] == "coverage:same_file_output_changed" and probs[0]["fields"] == ["content_sha256"]
+
+
+def test_same_file_value_reassigned_between_columns_fails():
+    dc = __import__("dataclasses")
+    base = _full_edition()
+    moved = _full_edition()
+    i = next(i for i, c in enumerate(moved.cells) if c.page == 1 and c.column == "01")
+    j = next(j for j, c in enumerate(moved.cells) if c.page == 1 and c.column == "02")
+    a, b = moved.cells[i], moved.cells[j]
+    moved.cells[i] = dc.replace(a, raw=b.raw, value=b.value, status=b.status)
+    moved.cells[j] = dc.replace(b, raw=a.raw, value=a.value, status=a.status)
+    assert a.status != b.status or a.raw != b.raw
+    probs = compare_coverage({"2021": _cov(base)}, {"2021": _cov(moved)}, set(), "g", "d")
+    assert probs and probs[0]["problem"] == "coverage:same_file_output_changed"
+
+
+def test_revision_refused_without_retrievable_baseline():
+    a = _cov(_full_edition())
+    b = dict(a, sha256="new")
+    assert compare_coverage({"2021": a}, {"2021": b}, {2021}, None, "d")[0]["problem"] == \
+        "coverage:revision_without_retrievable_baseline"
+    b = dict(a, sha256="new")
+    assert compare_coverage({"2021": a}, {"2021": b}, {2021}, "abc", "d") == []
+    assert b["previous_revisions"][0]["content_sha256"] == a["content_sha256"]
+    assert b["previous_revisions"][0]["previous_data_git_ref"] == "abc"
+
+
+def test_baseline_ref_requires_committed_baseline(tmp_path):
+    assert m.baseline_ref(tmp_path, tmp_path / "coverage.json") is None      # not a Git checkout
+
+
+def test_page_without_cells_and_duplicate_cell_fail():
+    dc = __import__("dataclasses")
+    p = _full_edition()
+    p.cells = [c for c in p.cells if c.page != 3]
+    assert any(x["problem"] == "structure:page_without_cells" for x in structure_problems(p, "s", [])[0])
+    p = _full_edition()
+    p.cells.append(dc.replace(p.cells[0]))
+    assert any(x["problem"] == "structure:duplicate_cell" for x in structure_problems(p, "s", [])[0])

@@ -38,7 +38,14 @@ def structure_problems(p, sha: str, reviewed: list[dict]) -> tuple[list[dict], l
     period_of = {pg.page: pg.period for pg in p.pages}
     rows: dict[tuple, set] = {}
     for c in p.cells:
-        rows.setdefault((c.page, c.table_no, c.row_no), set()).add(c.column)
+        cols = rows.setdefault((c.page, c.table_no, c.row_no), set())
+        if c.column in cols:
+            problems.append({"year": y, "problem": "structure:duplicate_cell", "page": c.page, "table_no": c.table_no,
+                             "row_no": c.row_no, "column": c.column})
+        cols.add(c.column)
+    for pg in p.pages:
+        if not any(c.page == pg.page for c in p.cells):
+            problems.append({"year": y, "problem": "structure:page_without_cells", "page": pg.page})
     for (page, t, r), cols in rows.items():
         exp = expected_columns(period_of[page])
         if cols != exp:
@@ -95,6 +102,8 @@ def _core(e: dict) -> dict:
 
 
 def compare_coverage(prev: dict, new: dict, accept: set[int], git_ref: str | None, today: str) -> list[dict]:
+    """`git_ref` must be a commit that verifiably holds the previous baseline (coverage and CSVs); without it no
+    revision is accepted, because the superseded snapshot would not be retrievable (QA round 2)."""
     """Against the committed baseline: no year disappears; an unchanged file must give the identical entry; a
     changed file or changed output needs `--accept-revision YEAR`, which keeps the previous entry (and the Git
     commit holding its data) under `previous_revisions`. Mutates `new` to carry the history forward."""
@@ -111,6 +120,8 @@ def compare_coverage(prev: dict, new: dict, accept: set[int], git_ref: str | Non
                 kind = "coverage:file_changed" if p.get("sha256") != n.get("sha256") or \
                     p.get("order_sha256") != n.get("order_sha256") else "coverage:same_file_output_changed"
                 out.append({"year": int(y), "problem": kind, "fields": changed})
+            elif not git_ref:
+                out.append({"year": int(y), "problem": "coverage:revision_without_retrievable_baseline"})
             else:
                 history.append({**_core(p), "parser_version": p.get("parser_version"), "superseded_on": today,
                                 "previous_data_git_ref": git_ref})
