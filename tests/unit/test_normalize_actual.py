@@ -137,6 +137,6 @@ def test_coverage_monotonicity():
     probs = lambda p, n, acc=frozenset(): [x["problem"] for x in compare_coverage(p, n, acc)]
     assert probs({"2026": cov(full[:11])}, {"2026": cov(full[:10])}) == ["coverage:months_regressed"]
     assert probs({"2025": cov(full)}, {}) == ["coverage:year_missing"]
-    assert probs({"2025": cov(full, rows=10)}, {"2025": cov(full, rows=9)}) == ["coverage:rows_regressed"]
+    assert probs({"2025": cov(full, rows=10)}, {"2025": cov(full, rows=9)}) == ["coverage:rows_missing"]   # legacy baseline without row_labels: count fallback
     assert probs({"2025": cov(full, "a")}, {"2025": cov(full, "b")}) == ["coverage:complete_year_revised"]
     assert probs({"2025": cov(full, "a")}, {"2025": cov(full, "b")}, {2025}) == []

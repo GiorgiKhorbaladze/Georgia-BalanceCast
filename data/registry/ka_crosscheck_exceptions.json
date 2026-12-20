@@ -1,0 +1,18 @@
+{
+ "note": "Reviewed exceptions to the poppler cross-extractor on Georgian (KA) GSE actual-balance editions. An exception applies only to the exact file SHA-256 and only if every listed cell holds exactly the listed token, each affected row's parser sequence equals its listed offset tokens followed by the poppler row, and the poppler unlabelled numeric lines equal the listed tokens in row order with nothing else left over. Any other difference fails the build. Evidence: docs/evidence/SPOT_CHECK_1B_A.md.",
+ "exceptions": [
+  {
+   "year": 2016,
+   "ka_sha256": "e831e589ce38e43b2fbbd03e2854761156424fb782acaefedbd844ad440d3963",
+   "reason": "values printed low in the cell; poppler -layout emits them on a separate unlabelled line below the row",
+   "cells": [
+    {"row_no": 36, "qualified_label": "რუსეთი (სალდო) > მიღება", "column": "01", "token": "89.726"},
+    {"row_no": 36, "qualified_label": "რუსეთი (სალდო) > მიღება", "column": "02", "token": "111.400"},
+    {"row_no": 37, "qualified_label": "რუსეთი (სალდო) > გაცემა", "column": "01", "token": "0.014"},
+    {"row_no": 39, "qualified_label": "აზერბაიჯანი (სალდო) > მიღება", "column": "01", "token": "3.399"},
+    {"row_no": 39, "qualified_label": "აზერბაიჯანი (სალდო) > მიღება", "column": "02", "token": "9.708"},
+    {"row_no": 40, "qualified_label": "აზერბაიჯანი (სალდო) > გაცემა", "column": "01", "token": "0.004"}
+   ]
+  }
+ ]
+}

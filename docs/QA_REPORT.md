@@ -32,3 +32,12 @@ Independent QA is performed by ChatGPT. The implementer does not self-approve.
 Implementer's account, to be verified by QA: `pytest` (offline), `scripts/phase1a_audit.py` (live) and
 `scripts/build_gse_actual.py` (offline, fail-closed) results are in `docs/evidence/AUDIT_RUNS.md`,
 `docs/evidence/phase1b_a_build.json` and `docs/evidence/SPOT_CHECK_1B_A.md`.
+
+| Round | Reviewed HEAD | Result | Link |
+|---|---|---|---|
+| 1B(a)-1 | d72849e49d61afd5bade13aa4078e061db5ca200 | CHANGES REQUIRED (P1-A fresh-build completeness, P1-B row-identity/KA revision coverage, P1-C unbounded KA exception) | PR #4 comment 7885617562 |
+
+Round 1 resolution (implementer's account; to be verified by QA): `validation/actual_gate.py` (inventory, unique
+edition per year, months, SHA-bound KA exception), `validation/coverage.py` (row identity, KA hash/availability,
+revision history), builder always compares with the committed baseline; regressions in `tests/unit/test_actual_gate.py`
+including runs of the real builder on fresh output paths.

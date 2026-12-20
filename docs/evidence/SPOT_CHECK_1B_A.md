@@ -27,6 +27,12 @@ Two kinds of evidence, kept separate:
 | 2025 | Solar Power Plants (10) | 01 | `d44a73f196a7` | blank | `133cfbaf052e` | blank | blank in both | confirmed both |
 | 2026 | Total Generation (1) | 12 | `d1456dac6386` | blank | `ba4dac52f125` | blank | month not yet covered (file to November) | confirmed both |
 
-Known limitation: poppler cannot attribute the two vertically offset KA 2016 values per row (it prints them on a
-separate unlabelled line), so the KA cross-extractor result for 2016 is `false` and is recorded as informational;
-those cells are confirmed by the EN pairing and the visual check above.
+KA cross-extractor: every KA year must pass, except one reviewed exception (D-018,
+`data/registry/ka_crosscheck_exceptions.json`): KA 2016, SHA-256 `e831e589ce38e43b2fbbd03e2854761156424fb782acaefedbd844ad440d3963`.
+Poppler prints six values that sit low in their cells on separate unlabelled lines: rows 36 (Russia > Import:
+`89.726`, `111.400`), 37 (Russia > Export: `0.014`), 39 (Azerbaijan > Import: `3.399`, `9.708`) and 40
+(Azerbaijan > Export: `0.004`), all in columns 01-02. The exception holds only if each listed cell holds exactly
+that token, each row's parser sequence equals its offset tokens followed by the poppler row, and the unlabelled
+poppler lines equal those tokens with nothing left over. A changed SHA or any other difference fails the build.
+Rows 36 and 37, column 01, were checked visually above; rows 39 and 40 were not viewed and rest on the scripted
+accounting and on the EN pairing (EN `3.3993`, `9.7078`, `0.0037` agree within precision).

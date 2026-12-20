@@ -1,8 +1,8 @@
 # Historical coverage matrix
 
 Verified 2026-12-20. "M" = monthly values published; "A" = annual only; "-" = not found.
-Values in this repository are not yet loaded into a dataset (Phase 1B); this table records availability
-and extraction feasibility proven in Phase 1A.
+GSE actual balances are published as a dataset from Phase 1B(a) (`data/published/gse_actual_balance/`); the other
+sources in this table are not yet loaded (1B(b), 1B(c)). The table records availability and extraction feasibility.
 
 | Year | GSE actual (p.125) | GSE forecast (p.66) | Forecast order | GSE key figures (p.126) | GSE grid losses (p.67) | ESCO balance |
 |---|---|---|---|---|---|---|

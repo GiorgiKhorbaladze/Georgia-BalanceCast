@@ -3,7 +3,8 @@
 Status: **implemented for `gse_actual_balance` (Phase 1B(a))**, as CSV (`data/published/gse_actual_balance/observations.csv`); other datasets remain a proposal. Publication of validated data is permitted (D-004).
 Actual-balance specifics: one record per cell of the English edition; `original_label_ka` and `original_value_text_ka` carry the paired Georgian edition; `forecast_*` fields and `technology`/`country` are not emitted (indicator ids encode them, e.g. `exch.ru.import`); `quality_flags` is `;`-separated.
 
-Storage: one long ("tidy") Parquet table per dataset, partitioned by source and reference year.
+Storage (implemented): one long ("tidy") CSV table per dataset (`gse_actual_balance` so far). Proposal: Parquet
+partitioned by source and reference year, deferred to Phase 1C (D-016).
 Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`, `grid_losses`, `esco_balance`.
 
 ## `observations` (one row per published cell)

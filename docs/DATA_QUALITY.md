@@ -57,7 +57,9 @@ Cross-source: 2020-2026 agree; 2019 differs by 7.9 GWh (flagged).
 * Every label must be in the registry for its year; `unresolved` mappings are published with no indicator id and
   the flag `mapping:unresolved` (221 records).
 * Deterministic `record_id` (source, document id + edition, SHA-256, page, section, row, column); collisions fail.
-* Coverage monotonicity against the committed `coverage.json` (D-017).
+* Inventory and coverage gates (D-017): verified 1995+ inventory, one active EN edition per year, 12 months for all
+  but the latest year, monotonicity by row identity and EN/KA hash against the committed baseline.
+* KA cross-extractor must pass except the single reviewed, SHA-bound 2016 exception (D-018).
 * Results: 32 years, 20,280 records (18,678 value, 1,602 blank), 0 blocking findings; see
   `docs/evidence/phase1b_a_build.json` and `docs/evidence/SPOT_CHECK_1B_A.md`.
 

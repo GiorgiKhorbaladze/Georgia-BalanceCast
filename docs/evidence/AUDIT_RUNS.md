@@ -8,6 +8,13 @@ Command: `python scripts/phase1a_audit.py`. Exit code 0 = PASS. Any of the follo
 | 5 | 2026-12-20 10:58:18 | committed manifest, `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
 | 6 | 2026-12-20 11:02:03 | warm cache | 121 unchanged | 121 present | same | identical | identical | 0 | PASS, exit 0 |
 
+| 7 | 2026-12-20 11:16:41 | QA round 1 corrections; `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
+| 8 | 2026-12-20 11:19:20 | warm cache | 121 unchanged | 121 present | same | identical | identical | 0 | PASS, exit 0 |
+
+After run 8: `scripts/build_gse_actual.py` PASS against the committed baseline; `observations.csv` and
+`ka_en_pairing_findings.csv` byte-identical to HEAD d72849e; `coverage.json` gains `row_labels` only; KA
+cross-extractor: 30 years ok, 2016 `reviewed_exception`, 2000 not applicable.
+
 After run 6: `scripts/build_gse_actual.py` PASS (20,280 records; with the committed `coverage.json` as baseline,
 no coverage regression).
 

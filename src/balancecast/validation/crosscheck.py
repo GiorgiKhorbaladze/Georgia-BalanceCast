@@ -106,7 +106,7 @@ def compare(parsed, lines: list[str]) -> dict:
         if theirs == mine:
             res["matched"] += 1
         else:
-            res["mismatched"].append({"row": labels[rn], "pdfplumber": [str(v) for v in mine],
+            res["mismatched"].append({"row_no": rn, "row": labels[rn], "pdfplumber": [str(v) for v in mine],
                                       "pdftotext": text_rows[i][1]})
     for i, (lab, nums) in enumerate(text_rows):
         if i not in used:
