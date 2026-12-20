@@ -1,7 +1,9 @@
 """Georgia BalanceCast - Streamlit dashboard v0.1 (read-only, accepted GSE actual balances)."""
 from __future__ import annotations
 
+import base64
 import html
+from pathlib import Path
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -49,6 +51,19 @@ def pct(a, b) -> str:
     return f"{'+' if d >= 0 else '−'}{abs(d):.{2 if abs(d) < 0.1 else 1}f}%"
 
 
+@st.cache_data
+def _avatar_b64() -> str:
+    """Author avatar supplied by the owner (assets/author.jpg, 192 px), embedded so no external request is made."""
+    p = Path(__file__).resolve().parents[3] / "assets" / "author.jpg"
+    return base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
+
+
+def avatar_img(lang: str, size: int) -> str:
+    b = _avatar_b64()
+    return (f'<img class="bc-avatar" src="data:image/jpeg;base64,{b}" width="{size}" height="{size}" '
+            f'alt="{html.escape(t("author_n", lang))}">') if b else ""
+
+
 def sidebar():
     qp = st.query_params
     lang_default = qp.get("lang", "ka") if qp.get("lang") in ("ka", "en") else "ka"
@@ -62,10 +77,10 @@ def sidebar():
                         key="page")
         st.query_params.update({"lang": lang, "page": page})
         st.markdown("---")
-        st.markdown(f'<div class="bc-author"><div class="t">{t("author_t", lang)}</div>'
+        st.markdown(f'<div class="bc-author">{avatar_img(lang, 56)}<div><div class="t">{t("author_t", lang)}</div>'
                     f'<div class="n">{t("author_n", lang)}</div>'
                     f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer" '
-                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)} ↗</a></div>',
+                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)} ↗</a></div></div>',
                     unsafe_allow_html=True)
         st.markdown(f'<p class="bc-note" style="margin-top:10px">{t("independent", lang)}</p>', unsafe_allow_html=True)
     return lang, page
@@ -420,7 +435,7 @@ def main():
     {"p_overview": page_overview, "p_generation": page_generation, "p_consumption": page_consumption,
      "p_exchange": page_exchange, "p_trends": page_trends, "p_data": page_data}[page](d, lang, snap)
     st.markdown("---")
-    st.markdown(f'<p class="bc-note">{t("author_t", lang)}: <b>{t("author_n", lang)}</b> · '
+    st.markdown(f'<p class="bc-note bc-foot-author">{avatar_img(lang, 32)}{t("author_t", lang)}: <b>{t("author_n", lang)}</b> · '
                 f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">{t("linkedin", lang)} ↗</a></p>',
                 unsafe_allow_html=True)
     st.markdown(f'<p class="bc-note">{t("source", lang)} {t("independent", lang)} '

@@ -53,8 +53,9 @@ Tokens and the single Plotly style function are in `src/balancecast/dashboard/th
 ink `#23272F`, muted `#667085`, yellow `#EABF42` only as a fourth category. The mark is original (three bars).
 Colour is never the only cue: dashed and diamond markers, export hatching, and text for the net direction.
 The author card is in the sidebar (Georgian and English), and the author line is repeated in the footer so it is
-reachable on mobile. LinkedIn: https://www.linkedin.com/in/dr-giorgi-khorbaladze-academician-b1b744103. No
-portrait: the sibling repositories are outside this session's access. The independent-project notice and the
+reachable on mobile. LinkedIn: https://www.linkedin.com/in/dr-giorgi-khorbaladze-academician-b1b744103. The author avatar (`assets/author.jpg`, 192 px,
+supplied by the owner on 2026-12-20) is shown in the author card and the footer, embedded in the page (no external
+request). The independent-project notice and the
 GSE source attribution are on every page.
 
 ## Acceptance evidence (implementer's account, to be verified by QA)

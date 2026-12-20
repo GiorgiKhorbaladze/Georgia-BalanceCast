@@ -62,7 +62,10 @@ div[data-testid="stPlotlyChart"], .bc-card {{ background: {CARD}; border: 1px so
 .bc-brand {{ display:flex; align-items:center; gap:10px; margin: 2px 0 10px 0; }}
 .bc-brand .name {{ font-weight: 700; color: {INK}; font-size: 1.05rem; line-height:1.1; }}
 .bc-brand .tag {{ color: {MUTED}; font-size: 0.75rem; }}
-.bc-author {{ border: 1px solid {BORDER}; border-radius: 12px; padding: 12px; background: {CANVAS}; }}
+.bc-author {{ border: 1px solid {BORDER}; border-radius: 12px; padding: 12px; background: {CANVAS};
+  display: flex; gap: 12px; align-items: center; }}
+.bc-avatar {{ border-radius: 50%; flex: none; object-fit: cover; }}
+.bc-foot-author {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }}
 .bc-author .t {{ color: {MUTED}; font-size: 0.75rem; }} .bc-author .n {{ color: {INK}; font-weight: 650; }}
 .bc-author a {{ color: {TEAL}; font-weight: 600; text-decoration: none; }}
 .bc-author a:hover, .bc-author a:focus {{ text-decoration: underline; }}
