@@ -1,0 +1,7 @@
+{
+ "verified_on": "2026-12-20",
+ "note": "Verified baseline of the Phase 1A audit. Missing, duplicated or unknown-year documents fail the audit. Later years are accepted as new_years (extension policy in src/balancecast/validation/inventory.py). Change only with evidence and a PR.",
+ "gse_actual_en": {"first": 1995, "last": 2026},
+ "gse_forecast_en": {"first": 2019, "last": 2026},
+ "esco_balance": {"first": 2006, "last": 2026}
+}

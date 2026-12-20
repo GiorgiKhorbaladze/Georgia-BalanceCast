@@ -1,0 +1,22 @@
+[project]
+name = "balancecast"
+version = "0.1.0"
+description = "Georgia BalanceCast - data foundation for historical and official forecast electricity balances (Phase 1A prototype)"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31", "pdfplumber>=0.11", "pandas>=2.1", "pyarrow>=14"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests/unit"]
+markers = ["live: requires network access to public GSE/ESCO sources (not run in CI by default)"]
+addopts = "-m 'not live'"
