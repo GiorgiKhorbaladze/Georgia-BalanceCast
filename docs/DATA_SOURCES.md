@@ -75,6 +75,12 @@ where the order states them (all read so far: "effective upon publication"; the 
 the PDF).
 Forecast balances before 2019 were not found on GSE.
 
+Phase 1B(b) parsed all 8 files: 20 table pages each (2020 has one extra blank page) in 5 blocks (the year, then
+Q1-Q4), each with 4 page kinds: balance (supply and consumption), power plant participation, small HPPs, and
+companies and direct consumers. Annual pages give energy in მლნკვტსთ (GWh) for 12 months plus "სულ". Quarterly
+pages give, per month, energy plus minimum and maximum capacity in მგვტ (MW). The edition evidence above is
+encoded in `data/registry/gse_forecast_editions.csv` and verified against the order text by the build (D-020).
+
 ## 2. ESCO - Electricity System Commercial Operator (supplementary / validation)
 
 * Index `https://esco.ge/energy-balance/by-year-1`, one page per year (2006-2011 grouped), each linking

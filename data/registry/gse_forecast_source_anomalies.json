@@ -1,0 +1,31 @@
+{
+ "note": "Reviewed numeric text printed outside the forecast tables in official GSE files. Excluded from the dataset only for the exact file SHA-256 and page, and only if the parser's out-of-table issues on that page and the poppler extra tokens are exactly these tokens. Anything else fails the build. Evidence: docs/evidence/SPOT_CHECK_1B_B.md.",
+ "anomalies": [
+  {
+   "reference_year": 2026,
+   "sha256": "45583ff32854c00ff2061fe223b6fc0e71a81144920c34199b0be8ff55e6fe6d",
+   "page": 10,
+   "tokens": [
+    "5,00"
+   ],
+   "issue_codes": [
+    "outside_columns"
+   ],
+   "location": "to the right of the table, on the row ენგურჰესი (outside the last column)"
+  },
+  {
+   "reference_year": 2022,
+   "sha256": "77cea2be71351d2a3b027d45381bac5861f2929f94e87ecabf7bde5d5a6be901",
+   "page": 18,
+   "tokens": [
+    "10,07306667",
+    "19,085056",
+    "30,23266133"
+   ],
+   "issue_codes": [
+    "unlabelled_numbers"
+   ],
+   "location": "below the table, under the row მცირე ჰესები"
+  }
+ ]
+}

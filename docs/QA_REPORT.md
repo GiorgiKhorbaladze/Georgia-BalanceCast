@@ -41,3 +41,9 @@ Round 1 resolution (implementer's account; to be verified by QA): `validation/ac
 edition per year, months, SHA-bound KA exception), `validation/coverage.py` (row identity, KA hash/availability,
 revision history), builder always compares with the committed baseline; regressions in `tests/unit/test_actual_gate.py`
 including runs of the real builder on fresh output paths.
+
+## Phase 1B(b) (dedicated PR, see PR body for HEAD)
+Implementer's account, to be verified by QA. `pytest` (offline), `scripts/phase1a_audit.py` (live) and
+`scripts/build_gse_forecast.py` (offline, fail-closed) results are in `docs/evidence/AUDIT_RUNS.md`,
+`docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`. Decisions D-019 to D-023. The owner
+needs to decide on the ex-ante status of the 2026 edition (D-021).

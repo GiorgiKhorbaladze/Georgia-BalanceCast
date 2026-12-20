@@ -24,6 +24,17 @@
 * `python scripts/render_cell_evidence.py OUTDIR YEAR:ROW:COLUMN ...` - renders EN/KA crops for manual review
   (local only, never committed).
 
+## Phase 1B(b) - GSE forecast balance dataset
+* Run `python scripts/phase1a_audit.py` first (discovers and caches the forecast files and orders).
+* `python scripts/build_gse_forecast.py` - offline and fail-closed. It parses every edition 2019-2026, checks the
+  paired orders against `data/registry/gse_forecast_editions.csv`, runs the cross-extractor on every page and
+  writes `data/published/gse_forecast_balance/` plus `docs/evidence/phase1b_b_build.json`. It writes nothing and
+  exits 1 in any of these cases: an inventory gap; a duplicate file; differing KA/EN files; an order text that does
+  not support the registry row; a structure error; an unexplained parser error or extractor difference; a stale
+  anomaly entry; a record-id collision; a coverage regression against the committed `coverage.json`.
+  `--accept-revision YEAR` accepts a reviewed revision; `--bootstrap` is only for a first build with no baseline.
+  It reads `data/published/gse_actual_balance/observations.csv` read-only for `forecast_vs_actual.csv`.
+
 ## Planned (Phase 1C)
 GitHub Actions `update.yml`: cron daily (UTC) with logic in `scheduling.py` deciding whether the expected
 period (from the 20th, Asia/Tbilisi) is still awaited; manual dispatch; `concurrency` group; publish only after
