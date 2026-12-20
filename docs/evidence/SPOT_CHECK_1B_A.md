@@ -34,5 +34,9 @@ Poppler prints six values that sit low in their cells on separate unlabelled lin
 (Azerbaijan > Export: `0.004`), all in columns 01-02. The exception holds only if each listed cell holds exactly
 that token, each row's parser sequence equals its offset tokens followed by the poppler row, and the unlabelled
 poppler lines equal those tokens with nothing left over. A changed SHA or any other difference fails the build.
-Rows 36 and 37, column 01, were checked visually above; rows 39 and 40 were not viewed and rest on the scripted
-accounting and on the EN pairing (EN `3.3993`, `9.7078`, `0.0037` agree within precision).
+Rows 36 and 37, column 01, were checked visually above by the implementer.
+**Owner visual confirmation** (Project Owner, PR #4 comment 7885655964, 2026-12-20): all six cells inspected in the
+official 2016 source balance and confirmed correct, including country, direction and month (KA / EN GWh: Russia
+import Jan 89.726 / 89.7262, Feb 111.400 / 111.4003; Russia export Jan 0.014 / 0.0142; Azerbaijan import Jan
+3.399 / 3.3993, Feb 9.708 / 9.7078; Azerbaijan export Jan 0.004 / 0.0037). This is the owner's confirmation, not an
+independent QA download or visual check. Precision differences are ordinary rounding; source values are unchanged.
