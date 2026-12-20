@@ -1,6 +1,7 @@
 # Data dictionary (proposed normalized model - Phase 1B)
 
-Status: **proposal**. Phase 1A implements only the raw manifest and the parser's in-memory cell model. Publication of validated data is permitted (D-004).
+Status: **implemented for `gse_actual_balance` (Phase 1B(a))**, as CSV (`data/published/gse_actual_balance/observations.csv`); other datasets remain a proposal. Publication of validated data is permitted (D-004).
+Actual-balance specifics: one record per cell of the English edition; `original_label_ka` and `original_value_text_ka` carry the paired Georgian edition; `forecast_*` fields and `technology`/`country` are not emitted (indicator ids encode them, e.g. `exch.ru.import`); `quality_flags` is `;`-separated.
 
 Storage: one long ("tidy") Parquet table per dataset, partitioned by source and reference year.
 Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`, `grid_losses`, `esco_balance`.
@@ -39,8 +40,10 @@ Datasets are kept separate: `actual_balance`, `forecast_balance`, `key_figures`,
 | source_version | int | nth observed hash of this document |
 
 ## Registries (versioned CSV, reviewed manually)
-`entities.csv` (plants/units/companies with effective dates), `aliases.csv` (source label -> entity/indicator,
-with source, year range, language and justification), `indicators.csv` (bilingual names, parent, sign convention).
+Implemented for GSE actuals: `data/registry/gse_actual_label_map.csv` (qualified English label + year range ->
+status `mapped`/`unresolved`, indicator id, entity id, note) and `data/registry/gse_actual_label_observed.csv`
+(every observed EN label / KA label / year combination, generated from the paired editions). Bilingual indicator
+and entity tables are proposed for later phases.
 Distinct entities are never merged by name similarity alone. Identifiers are assigned through the reviewed alias registry, never by label text alone.
 
 ## Units

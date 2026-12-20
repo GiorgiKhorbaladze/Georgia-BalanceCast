@@ -38,4 +38,16 @@ and extraction feasibility proven in Phase 1A.
 | 2016 | zero values printed as blank cells |
 | 2017 | transit rows added (by route); transit is outside "Net Import/Export" |
 | 2015, 2020+ | decimal comma instead of dot |
-| various | plant renaming / new plants (e.g. Tbilteci, Rustavi TPP early; Gpower, Gardabani TP-2, wind and solar later) - alias registry in Phase 1B |
+| various | plant renaming / new plants (e.g. Tbilteci, Rustavi TPP early; Gpower, Gardabani TP-2, wind and solar later); see `data/registry/gse_actual_label_observed.csv` |
+
+## Georgian/English label differences (1B(a), from the paired editions)
+The English label of a row can stay the same while the Georgian label changes. These are recorded, not interpreted:
+* "Wind Power Plants" 2016-2025: Georgian label names one plant (ქართლის ქარის ელ.სადგური); 2026: სულ ქარის სადგურები. 2016-2025 is `unresolved` in the registry.
+* "Net Consumption" 1995-1999: საქართველოს მოხმარება (the same Georgian label is used for "Total Consumption" 2008-2017); 2001-2011 მარგი მოხმარება; 2012+ მომხმარებლებზე მიწოდება. 1995-1999 is `unresolved`.
+* "Gardabani Energy Blocks #IX-X" / "Gardabani Energy Block #IX": Georgian labels name the operator (თბილსრესი (300), ეი ი ეს ენერგეტიკა (300), მტკვარი ენერგეტიკა/ენერჯი). The two English rows are kept as separate entities.
+* "Gpower": აირტურბინა 2006-2010, ჯიფაუერი 2011+.
+* 2022: two rows labelled "From Armenia to Turkey" (second stored as `[2]`, `unresolved`).
+* "Gardabani TP (Testing)" 2015 is not linked to "Gardabani TP" 2016+.
+
+## Legacy snapshots
+Older intra-year GSE files (e.g. `2025_Eng_NOV.pdf`, `2019_Eng_21.10.19.pdf`) now return the site's HTML fallback page and are not retrievable; see `docs/evidence/LEGACY_SNAPSHOTS.md`.

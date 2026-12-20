@@ -27,3 +27,8 @@ Independent QA is performed by ChatGPT. The implementer does not self-approve.
 | P1 one-sided extractor | two-sided accounting: unconsumed numeric source rows, including unlabelled ones, fail the audit. Explicit exclusions: lines before the header and lines without numbers. Regression: the QA repro ("Entire missing station") and an unlabelled numeric line. All 32 real files: 1560 source numeric rows, 0 unconsumed |
 | P2 manifest legacy | `RawStore.migrate_legacy`: single-version legacy entries are backfilled from record-level fields (`backfilled_from_record_level`); multi-version entries become `legacy_unknown`; record fields are kept under `legacy_record`. Idempotent and tested |
 | P2 PR description | refreshed |
+
+## Phase 1B(a) (dedicated PR, see PR body for HEAD)
+Implementer's account, to be verified by QA: `pytest` (offline), `scripts/phase1a_audit.py` (live) and
+`scripts/build_gse_actual.py` (offline, fail-closed) results are in `docs/evidence/AUDIT_RUNS.md`,
+`docs/evidence/phase1b_a_build.json` and `docs/evidence/SPOT_CHECK_1B_A.md`.

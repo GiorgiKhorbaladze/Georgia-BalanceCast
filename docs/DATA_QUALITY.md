@@ -48,6 +48,19 @@ decimals plus a total with 1 decimal gives 0.11 GWh. Blank operands contribute n
 See `docs/evidence/AUDIT_RUNS.md` for the current run counts. Visual spot check: `docs/evidence/SPOT_CHECK.md`.
 Cross-source: 2020-2026 agree; 2019 differs by 7.9 GWh (flagged).
 
-## Not yet implemented (Phase 1B/1C)
-Duplicate checks on normalized records, unit registry, negative-value semantics per indicator, forecast version
-consistency, cross-source reconciliation at scale, unmapped-category detection, last-validated-dataset protection.
+## Implemented in Phase 1B(a) (`normalize/actual.py`, `validation/coverage.py`, `scripts/build_gse_actual.py`)
+* EN/KA cell-by-cell pairing: `value_mismatch`, `value_vs_blank`, `failed_cell`, `structure_mismatch` block the
+  build; `zero_vs_blank` and `precision_difference` are kept as flags (`ka_pairing:*`).
+* Unit whitelist (Mln.kWh variants only; MW or unknown units fail); `value_mwh` = printed value x 1000, sign as
+  printed (exports are printed as positive magnitudes; net rows: positive = net import).
+* Blank stays blank (`value_mwh` empty, `cell_status=blank`).
+* Every label must be in the registry for its year; `unresolved` mappings are published with no indicator id and
+  the flag `mapping:unresolved` (221 records).
+* Deterministic `record_id` (source, document id + edition, SHA-256, page, section, row, column); collisions fail.
+* Coverage monotonicity against the committed `coverage.json` (D-017).
+* Results: 32 years, 20,280 records (18,678 value, 1,602 blank), 0 blocking findings; see
+  `docs/evidence/phase1b_a_build.json` and `docs/evidence/SPOT_CHECK_1B_A.md`.
+
+## Not yet implemented (Phase 1B(b)/(c), 1C)
+Forecast version consistency, ESCO parsing, cross-source reconciliation at scale, historical DQ report,
+scheduled publish gate.
