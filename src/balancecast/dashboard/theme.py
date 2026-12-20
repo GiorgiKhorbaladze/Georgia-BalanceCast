@@ -28,11 +28,11 @@ def style(fig, height: int = 380, legend: bool = True, top: int = 64):
     fig.update_layout(
         height=height, paper_bgcolor=CARD, plot_bgcolor=CARD,
         font=dict(family=FONT, size=13, color=INK),
-        margin=dict(l=10, r=10, t=top, b=12),
+        margin=dict(l=10, r=18, t=top, b=12),
         title=dict(x=0, xanchor="left", y=0.98, yanchor="top", font=dict(size=15, color=INK)),
         hoverlabel=dict(bgcolor=CARD, bordercolor=BORDER, font=dict(family=FONT, color=INK)),
         showlegend=legend,
-        legend=dict(orientation="h", yanchor="top", y=-0.16, x=0, title=None, font=dict(size=12)),
+        legend=dict(orientation="h", yref="container", yanchor="bottom", y=0.01, x=0, title=None, font=dict(size=12)),
         bargap=0.25, separators=". ",
     )
     fig.update_xaxes(showgrid=False, linecolor=BORDER, tickfont=dict(color=MUTED), title_font=dict(color=MUTED),

@@ -10,7 +10,7 @@ import streamlit as st
 from . import APP_VERSION
 from . import data as D
 from .i18n import LINKEDIN, MONTHS, MONTHS_FULL, country, ind, t
-from .theme import (subtitle, CSS, LOGO_SVG, MIX_COLORS, COUNTRY_COLORS, ORANGE, SEQUENTIAL, TEAL, TEAL_FILL, MUTED, style)
+from .theme import (subtitle, CSS, LOGO_SVG, MIX_COLORS, COUNTRY_COLORS, ORANGE, SEQUENTIAL, TEAL, TEAL_FILL, ORANGE_FILL, MUTED, style)
 
 PAGES = ["p_overview", "p_generation", "p_consumption", "p_exchange", "p_trends", "p_data"]
 CHART_CFG = {"displaylogo": False, "responsive": True,
@@ -84,6 +84,18 @@ def year_picker(lang: str, snap: D.Snapshot, first: int, key: str) -> int:
     return st.selectbox(t("year", lang), years, index=0, key=key)
 
 
+def month_picker(lang: str, key: str) -> int:
+    """0 = all months (published annual or year-to-date value); 1-12 = one calendar month."""
+    return st.selectbox(t("month", lang), list(range(13)), index=0, key=key,
+                        format_func=lambda m: t("all_months", lang) if m == 0 else MONTHS[lang][m - 1])
+
+
+def month_value(d, indicator: str, year: int, month: int):
+    m = D.monthly(d, indicator)
+    m = m[(m.year == year) & (m.month == month)]
+    return None if m.empty or pd.isna(m.mwh.iloc[0]) else float(m.mwh.iloc[0])
+
+
 def period_label(lang: str, year: int, period_type: str, last_month: int) -> str:
     if period_type == "year_to_date":
         return t("ytd", lang, m1=MONTHS[lang][0], m2=MONTHS[lang][last_month - 1], y=year)
@@ -99,7 +111,42 @@ def months_published(d, indicator: str, year: int) -> int:
 # ---------------------------------------------------------------- overview
 def page_overview(d, lang, snap):
     header(lang, snap, "p_overview")
-    year = year_picker(lang, snap, 2000, "ov_year")
+    c1, c2 = st.columns(2)
+    with c1:
+        year = year_picker(lang, snap, 2000, "ov_year")
+    with c2:
+        month = month_picker(lang, "ov_month")
+    if month:
+        overview_month_kpis(d, lang, year, month)
+    else:
+        overview_period_kpis(d, lang, year)
+    overview_monthly_chart(d, lang, year, month)
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        mix_chart(d, lang, last_n=15)
+    with c2:
+        plants_chart(d, lang, year, snap)
+
+
+def overview_month_kpis(d, lang, year, month):
+    """One calendar month; compared only with the same month of the previous year, and only if both are published."""
+    mname = MONTHS[lang][month - 1]
+    cols = st.columns(3)
+    for col, k, cls in zip(cols, ("gen.total", "demand.net", "exch.net.total"), ("accent", "accent", "orange")):
+        v = month_value(d, k, year, month)
+        if v is None:
+            kpi(col, f"{ind(k, lang)} · {mname} {year}", None, t("gwh", lang),
+                t("month_not_published", lang, m=mname, y=year), cls)
+            continue
+        prev = month_value(d, k, year - 1, month)
+        if k == "exch.net.total":
+            sub = t("net_import", lang) if v > 0 else (t("net_export", lang) if v < 0 else "")
+        else:
+            sub = t("vs_same_month", lang, d=pct(v, prev)) if prev is not None else t("no_compare", lang)
+        kpi(col, f"{ind(k, lang)} · {mname} {year}", gwh(v), t("gwh", lang), sub, cls)
+
+
+def overview_period_kpis(d, lang, year):
     ann = {k: D.annual(d, k).set_index("year") for k in ("gen.total", "demand.net", "exch.net.total")}
     pt = ann["gen.total"].loc[year, "period_type"] if year in ann["gen.total"].index else "year"
     last_m = months_published(d, "gen.total", year)
@@ -120,6 +167,8 @@ def page_overview(d, lang, snap):
             sub = t("net_import", lang) if v > 0 else (t("net_export", lang) if v < 0 else "")
         kpi(col, f"{ind(k, lang)} · {plabel}", v, t("gwh", lang), sub if v is not None else t("not_published", lang), cls)
 
+
+def overview_monthly_chart(d, lang, year, month):
     st.markdown("&nbsp;")
     fig = go.Figure()
     for k, color, dash, fill in (("gen.total", TEAL, "solid", None), ("demand.net", ORANGE, "dash", None)):
@@ -134,18 +183,15 @@ def page_overview(d, lang, snap):
     prevm = prevm[prevm.year == year - 1]
     if len(prevm):
         fig.add_trace(go.Bar(x=[MONTHS[lang][i - 1] for i in prevm.month], y=prevm.mwh / 1000,
-                             name=f"{ind('gen.total', lang)} · {t('prev_year', lang, y=year - 1)}",
+                             name=t("prev_year_bar", lang, y=year - 1),
                              marker_color="#D6DBE1", hovertemplate="%{x}: %{y:,.1f} " + t("gwh", lang) + "<extra></extra>"))
     fig.update_layout(title=dict(text=t("monthly_title", lang, y=year)), barmode="overlay")
     fig.update_yaxes(title=t("gwh", lang), rangemode="tozero")
     fig.data = (fig.data[-1],) + fig.data[:-1] if len(prevm) else fig.data
+    if month:
+        fig.add_vrect(x0=month - 1.5, x1=month - 0.5, fillcolor=ORANGE_FILL, line_width=0, layer="below")
+        fig.update_xaxes(categoryorder="array", categoryarray=MONTHS[lang], range=[-0.5, 11.5])
     st.plotly_chart(style(fig, 380), use_container_width=True, config=CHART_CFG)
-
-    c1, c2 = st.columns([3, 2])
-    with c1:
-        mix_chart(d, lang, last_n=15)
-    with c2:
-        plants_chart(d, lang, year, snap)
 
 
 def mix_chart(d, lang, last_n: int | None = None):
@@ -162,7 +208,8 @@ def mix_chart(d, lang, last_n: int | None = None):
                              hovertemplate="%{x}: %{y:,.1f} " + t("gwh", lang) + "<extra>" + ind(k, lang) + "</extra>"))
     fig.update_layout(barmode="relative", title=dict(text=t("mix_title", lang)))
     fig.update_yaxes(title=t("gwh", lang))
-    fig.update_xaxes(dtick=5 if last_n is None else 2, tickangle=0)
+    fig.update_xaxes(dtick=5 if last_n is None else 2, tickangle=0,
+                     range=[int(xs.min()) - 0.8, int(xs.max()) + 0.8])   # keeps the first/last year tick inside
     for y, tot in zip(mx.year[mx.period_type == "year_to_date"], mx["gen.total"][mx.period_type == "year_to_date"]):
         fig.add_annotation(x=y, y=tot / 1000, text="*", showarrow=False, yshift=10, font=dict(size=16, color=MUTED))
     st.plotly_chart(style(fig, 400), use_container_width=True, config=CHART_CFG)
@@ -186,7 +233,7 @@ def plants_chart(d, lang, year, snap):
     fig = go.Figure(go.Bar(x=tp.value_mwh / 1000, y=names, orientation="h", marker_color=TEAL,
                            hovertemplate="%{y}: %{x:,.1f} " + t("gwh", lang) + "<extra></extra>"))
     fig.update_yaxes(autorange="reversed")
-    fig.update_xaxes(title=t("gwh", lang))
+    fig.update_xaxes(title=t("gwh", lang), range=[0, float(tp.value_mwh.max()) / 1000 * 1.12])  # last tick inside
     lm = months_published(d, "gen.total", year)
     subtitle(fig, f"{MONTHS[lang][0]}-{MONTHS[lang][lm - 1]} {year}" if pt == "year_to_date" else str(year), right=True)
     fig.update_layout(title=dict(text=t("plants_title", lang, p="").rstrip(", ")))

@@ -92,3 +92,34 @@ def test_app_pages_render_without_exceptions():
             at.query_params["page"] = page
             at.run()
             assert not at.exception, (lang, page, at.exception)
+
+
+def test_overview_month_selector_blank_is_not_zero():
+    """QA round 1, P2-1: a single month can be selected; Dec 2026 is unpublished and must not show 0."""
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    from pathlib import Path
+    entry = str(Path(D.ROOT) / "streamlit_app.py")
+    for lang, blank_txt, cmp_txt in (("ka", "არ არის გამოქვეყნებული", "წინა წლის იმავე თვესთან"),
+                                     ("en", "is not published", "vs same month of previous year")):
+        at = AppTest.from_file(entry, default_timeout=60)
+        at.query_params["lang"] = lang
+        at.query_params["page"] = "p_overview"
+        at.run()
+        at.selectbox(key="ov_year").set_value(2026).run()
+        at.selectbox(key="ov_month").set_value(12).run()
+        assert not at.exception
+        html = " ".join(m.value for m in at.markdown)
+        assert html.count(blank_txt) >= 3 and "0.0" not in html.split(blank_txt)[0][-200:]
+        at.selectbox(key="ov_month").set_value(11).run()
+        html = " ".join(m.value for m in at.markdown)
+        assert cmp_txt in html and blank_txt not in html
+        at.selectbox(key="ov_month").set_value(0).run()
+        assert "(" in " ".join(m.value for m in at.markdown) and not at.exception
+
+
+def test_month_value_blank_vs_published():
+    from balancecast.dashboard.app import month_value
+    d = D.load_observations()
+    assert month_value(d, "gen.total", 2026, 12) is None
+    assert month_value(d, "gen.total", 2026, 11) > 0

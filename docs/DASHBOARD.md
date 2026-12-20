@@ -20,7 +20,7 @@ Deep links: `?lang=ka|en&page=p_overview|p_generation|p_consumption|p_exchange|p
   needs no raw PDFs and never writes data.
 
 ## Scope
-Overview (KPI cards with year filter; monthly generation and consumption; generation mix; largest plants),
+Overview (KPI cards with year and month filters; monthly generation and consumption; generation mix; largest plants),
 generation (mix 1995-latest; hydro by type; year × month heatmap), consumption (consumption and losses;
 heatmap), cross-border exchange (imports and exports by country; published net; monthly net), long-term trends,
 data and methodology (coverage table; CSV export with record ids, URLs and SHA-256). Georgian and English.
@@ -38,6 +38,10 @@ Not included: forecast balances (PR #5 under QA), ESCO, automatic updates. The a
   The parts always add up to the published total. A total is never added to its own components.
 * Hydro by type: regulating and seasonal HPPs stack to the hydro total (checked to 0.1 GWh in 383 months). Small
   (deregulated) HPPs are a subset of seasonal and are drawn as an "of which" line, never stacked.
+* Month filter (overview): "all months" shows the published annual or year-to-date value; one month shows that
+  month's published value, compared only with the same month of the previous year and only if both are published.
+  An unpublished month (December 2026) is shown as "not published (blank, not zero)". The selected month is
+  highlighted on the monthly chart.
 * Net exchange = imports minus exports (positive = net import), the GSE published total. Transit is excluded.
   Exports are drawn below zero and hatched.
 * Net consumption from 2000, consumption including losses from 2008, transmission losses from 2012. The
@@ -63,6 +67,12 @@ GSE source attribution are on every page.
   * legend/title overlap;
   * subtitle clipping on mobile.
 * Screenshots: `docs/evidence/dashboard_v0.1/` (11 of the 24).
+* QA round 1 (P2-1, P2-2): month selector added (AppTest: Dec 2026 shows "not published", not 0, Nov 2026 compares
+  with Nov 2025, in KA and EN). Mobile: the previous-year legend entry is shortened ("Generation 2025"), the legend
+  is anchored to the bottom of the figure so Plotly reserves room below rotated month ticks, year and plant axes
+  keep their last tick inside the plot. Re-rendered: 6 pages × KA/EN at 390 px and 1440 px plus month selections,
+  no exception, no horizontal scroll; each viewed. Screenshots refreshed at the round-1 HEAD, plus
+  `overview_month12_{ka,en}_390.png` and `overview_month11_en_1440.png`.
 * KPI values checked against the CSV in the tests:
   * 2026 YTD generation 12,663.8 GWh;
   * Dec 2026 a gap;
