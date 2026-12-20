@@ -67,6 +67,9 @@ Round 2 (CHANGES REQUIRED, one P2) resolution, implementer's account, to be veri
 * `--accept-revision` is refused (`coverage:revision_without_retrievable_baseline`) unless HEAD holds the baseline
   coverage byte for byte; the previous digest is kept in `previous_revisions`.
 * Hardening: `structure:page_without_cells`, `structure:duplicate_cell`.
+* Round 3: before a revision of a year is accepted, its previous `observations_{year}.csv` is read from the verified
+  commit and must hash to the recorded `content_sha256`; missing or mismatched bytes fail closed. Real Git fixture
+  tests: missing CSV, mismatched CSV, matching snapshot.
 * Carried forward to Phase 1C (not implemented here): the public updater must publish one validated commit after all
   files succeed (per-file `os.replace` is not a multi-file transaction); prospective scoring additionally needs
   proven as-issued timing, not only an approval date before 1 January.

@@ -309,6 +309,7 @@ def _patch_builder(monkeypatch, m):
     # the one-page synthetic edition is not a complete 4 x 5 edition; structure is tested separately below
     monkeypatch.setattr(m, "structure_problems", lambda p, sha, notes: ([], []))
     monkeypatch.setattr(m, "baseline_ref", lambda root, baseline: "abc123")
+    monkeypatch.setattr(m, "snapshot_refs", lambda root, ref, folder, prev: {y: ref for y in prev})  # real Git: below
 
 
 def _build(tmp_path, monkeypatch, root, bootstrap=True, accept=()):
@@ -661,3 +662,38 @@ def test_page_without_cells_and_duplicate_cell_fail():
     p = _full_edition()
     p.cells.append(dc.replace(p.cells[0]))
     assert any(x["problem"] == "structure:duplicate_cell" for x in structure_problems(p, "s", [])[0])
+
+
+# ---------- QA round 3: the superseded snapshot must be provably retrievable (real Git fixtures) ----------
+def _git_repo(tmp_path, csv_bytes):
+    import hashlib, subprocess
+    root = tmp_path / "repo"
+    folder = root / "data" / "published" / "gse_forecast_balance"
+    folder.mkdir(parents=True)
+    good = b"record_id,value\nr1,1\n"
+    cov = {"years": {"2021": {"sha256": "s", "content_sha256": hashlib.sha256(good).hexdigest()}}}
+    (folder / "coverage.json").write_text(json.dumps(cov))
+    if csv_bytes is not None:
+        (folder / "observations_2021.csv").write_bytes(csv_bytes)
+    g = ["git", "-C", str(root)]
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "b"], check=True)
+    return root, folder, cov["years"], good
+
+
+@pytest.mark.parametrize("case", ["missing_csv", "mismatched_csv", "matching_csv"])
+def test_revision_needs_committed_matching_snapshot(tmp_path, case):
+    content = {"missing_csv": None, "mismatched_csv": b"record_id,value\nr1,2\n",
+               "matching_csv": b"record_id,value\nr1,1\n"}[case]
+    root, folder, prev, good = _git_repo(tmp_path, content)
+    ref = m.baseline_ref(root, folder / "coverage.json")
+    assert ref and len(ref) == 40                                   # coverage alone is committed in all three
+    refs = m.snapshot_refs(root, ref, folder, prev)
+    new = {"2021": dict(prev["2021"], sha256="new")}
+    probs = compare_coverage(prev, new, {2021}, refs, "d")
+    if case == "matching_csv":
+        assert probs == [] and new["2021"]["previous_revisions"][0]["previous_data_git_ref"] == ref
+    else:
+        assert refs["2021"] is None
+        assert probs == [{"year": 2021, "problem": "coverage:revision_without_retrievable_baseline"}]

@@ -74,6 +74,18 @@ def baseline_ref(root: Path, baseline: Path) -> str | None:
     return None
 
 
+def snapshot_refs(root: Path, ref: str | None, folder: Path, prev: dict) -> dict[str, str | None]:
+    """Per baseline year: `ref` only if that commit holds `observations_{year}.csv` whose SHA-256 equals the
+    recorded `content_sha256` (the superseded snapshot is then provably retrievable); otherwise None, and a revision
+    of that year cannot be accepted (QA round 3)."""
+    out = {}
+    for y, e in prev.items():
+        b = committed_file(root, ref, folder / f"observations_{y}.csv") if ref else None
+        ok = b is not None and e.get("content_sha256") == hashlib.sha256(b).hexdigest()
+        out[y] = ref if ok else None
+    return out
+
+
 def year_csv(records: list[dict], y: int) -> str:
     """The exact published text of `observations_{y}.csv` (its SHA-256 is the edition's content digest)."""
     buf = io.StringIO()
@@ -241,7 +253,8 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
                     problems.append({"year": int(y), "problem": "coverage:content_baseline_unavailable"})
                 else:
                     e["content_sha256"] = hashlib.sha256(b).hexdigest()
-        problems += compare_coverage(prev, coverage, accept, ref, __import__("datetime").date.today().isoformat())
+        problems += compare_coverage(prev, coverage, accept, snapshot_refs(root, ref, baseline.parent, prev),
+                                     __import__("datetime").date.today().isoformat())
     elif not bootstrap:
         problems.append({"problem": "coverage:baseline_missing", "path": str(baseline)})
     if problems:

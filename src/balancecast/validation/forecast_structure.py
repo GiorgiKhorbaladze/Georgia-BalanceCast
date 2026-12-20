@@ -101,13 +101,14 @@ def _core(e: dict) -> dict:
     return {k: v for k, v in e.items() if k not in ("previous_revisions", "parser_version")}
 
 
-def compare_coverage(prev: dict, new: dict, accept: set[int], git_ref: str | None, today: str) -> list[dict]:
+def compare_coverage(prev: dict, new: dict, accept: set[int], git_ref, today: str) -> list[dict]:
     """`git_ref` must be a commit that verifiably holds the previous baseline (coverage and CSVs); without it no
     revision is accepted, because the superseded snapshot would not be retrievable (QA round 2)."""
     """Against the committed baseline: no year disappears; an unchanged file must give the identical entry; a
     changed file or changed output needs `--accept-revision YEAR`, which keeps the previous entry (and the Git
     commit holding its data) under `previous_revisions`. Mutates `new` to carry the history forward."""
     out = []
+    refs = git_ref if isinstance(git_ref, dict) else {y: git_ref for y in prev}   # per year, verified by the caller
     for y, p in prev.items():
         n = new.get(y)
         if n is None:
@@ -120,11 +121,11 @@ def compare_coverage(prev: dict, new: dict, accept: set[int], git_ref: str | Non
                 kind = "coverage:file_changed" if p.get("sha256") != n.get("sha256") or \
                     p.get("order_sha256") != n.get("order_sha256") else "coverage:same_file_output_changed"
                 out.append({"year": int(y), "problem": kind, "fields": changed})
-            elif not git_ref:
+            elif not refs.get(y):
                 out.append({"year": int(y), "problem": "coverage:revision_without_retrievable_baseline"})
             else:
                 history.append({**_core(p), "parser_version": p.get("parser_version"), "superseded_on": today,
-                                "previous_data_git_ref": git_ref})
+                                "previous_data_git_ref": refs[y]})
         if history:
             n["previous_revisions"] = history
     return out
