@@ -1,8 +1,8 @@
 {
  "run": {
-  "started_at": "2026-12-20T10:13:06+00:00",
-  "finished_at": "2026-12-20T10:15:45+00:00",
-  "parser_version": "gse-actual-pdf/0.1.0",
+  "started_at": "2026-12-20T11:19:20+00:00",
+  "finished_at": "2026-12-20T11:21:59+00:00",
+  "parser_version": "gse-actual-pdf/0.2.0",
   "cache_dir_was_empty_at_start": false
  },
  "documents_discovered": {

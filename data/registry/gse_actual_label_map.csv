@@ -1,0 +1,84 @@
+qualified_label,year_from,year_to,status,indicator_id,entity_id,note
+Total Generation,1995,2026,mapped,gen.total,,
+Thermal Power Plants,1995,2026,mapped,gen.thermal.total,,
+Hydro Power Plants,1995,2026,mapped,gen.hydro.total,,
+Including Regulated PPs,1995,2026,mapped,gen.hydro.regulated,,
+Including Seasonal PPs,1995,2026,mapped,gen.hydro.seasonal,,
+Including the Deregulated,1995,2026,mapped,gen.hydro.deregulated,,"subset of Including Seasonal PPs (verified by hydro_groups rule); KA wording ""დანარჩენი მცირე ჰესები"" until 2020, ""მცირე ჰესები"" from 2021"
+Wind Power Plants,2026,2026,mapped,gen.wind.total,,
+Wind Power Plants,2016,2025,unresolved,,,EN label says all wind PPs; KA label names one plant (ქართლის ქარის ელ.სადგური). Not asserted to be the wind total; owner review needed
+Solar Power Plants,2025,2026,mapped,gen.solar.total,,
+Net Import/Export,1995,2026,mapped,exch.net.total,,net = import - export as printed; positive = net import
+Net Import/Export Russia,1995,2026,mapped,exch.ru.net,,positive = net import
+Net Import/Export Russia > Import,1995,2026,mapped,exch.ru.import,,printed as positive magnitude
+Net Import/Export Russia > Export,1995,2026,mapped,exch.ru.export,,printed as positive magnitude
+Net Import/Export Azerbaijan,1995,2026,mapped,exch.az.net,,positive = net import
+Net Import/Export Azerbaijan > Import,1995,2026,mapped,exch.az.import,,printed as positive magnitude
+Net Import/Export Azerbaijan > Export,1995,2026,mapped,exch.az.export,,printed as positive magnitude
+Net Import/Export Armenia,1995,2026,mapped,exch.am.net,,positive = net import
+Net Import/Export Armenia > Import,1995,2026,mapped,exch.am.import,,printed as positive magnitude
+Net Import/Export Armenia > Export,1995,2026,mapped,exch.am.export,,printed as positive magnitude
+Net Import/Export Turkey,1995,2026,mapped,exch.tr.net,,positive = net import
+Net Import/Export Turkey > Import,1995,2026,mapped,exch.tr.import,,printed as positive magnitude
+Net Import/Export Turkey > Export,1995,2026,mapped,exch.tr.export,,printed as positive magnitude
+Net Consumption,2000,2026,mapped,demand.net,,"KA: მარგი მოხმარება (2001-2011), მომხმარებლებზე მიწოდება (2012+); no KA edition 2000"
+Net Consumption,1995,1999,unresolved,,,KA label is საქართველოს მოხმარება (also used for Total Consumption 2008-2017); no losses rows these years; equivalence with later demand.net not asserted
+Total Consumption,2008,2026,mapped,demand.total_incl_losses,,"KA: საქართველოს მოხმარება (2008-2017), მოხმარება (ჯამური დანაკარგებით) (2018+)"
+Total Losses and Self-consumption,2000,2026,mapped,loss.plant_and_self,,"KA: სასადგურო დანაკარგები და ს/მ / ჯამური დანაკარგები და ს/მ; wording change, not reinterpreted"
+Transmission Losses,2012,2026,mapped,loss.transmission,,
+Transmission network supply,2012,2013,mapped,grid.transmission_supply,,
+Total Transit,2017,2026,mapped,transit.total,,excluded from national identity
+From Russia to Armenia,2017,2026,mapped,transit.ru_am,,
+From Russia to Turkey,2017,2026,mapped,transit.ru_tr,,
+From Russia to Azerbaijan,2017,2026,mapped,transit.ru_az,,
+From Azerbaijan to Turkey,2017,2026,mapped,transit.az_tr,,
+From Armenia to Turkey,2017,2026,mapped,transit.am_tr,,
+From Armenia to Turkey [2],2022,2022,unresolved,,,second row with the same label in the 2022 edition; meaning not stated by source
+Ats HPP,1995,2026,mapped,gen.unit,plant.ats,
+Bzhuzha HPP,1995,2026,mapped,gen.unit,plant.bzhuzha,
+Chitakhevi HPP,1995,2026,mapped,gen.unit,plant.chitakhevi,
+Enguri HPP,1995,2026,mapped,gen.unit,plant.enguri,
+Gumati Hydroplant Cascade,1995,2026,mapped,gen.unit,plant.gumati_cascade,
+Khrami I HPP,1995,2026,mapped,gen.unit,plant.khrami_i,
+Khrami II HPP,1995,2026,mapped,gen.unit,plant.khrami_ii,
+Lajanuri HPP,1995,2026,mapped,gen.unit,plant.lajanuri,
+Ortacha HPP,1995,2026,mapped,gen.unit,plant.ortachala,
+Rioni HPP,1995,2026,mapped,gen.unit,plant.rioni,
+Rustavi TPP,1995,2026,mapped,gen.unit,plant.rustavi_tpp,
+Samgori Hydroplant Cascade,1995,2026,mapped,gen.unit,plant.samgori_cascade,
+Shaori HPP,1995,2026,mapped,gen.unit,plant.shaori,
+Tbilsresi Energy Blocks #III-IV,1995,2026,mapped,gen.unit,plant.tbilsresi_iii_iv,
+Tbilteci,1995,2026,mapped,gen.unit,plant.tbiltetsi,
+Tkibuli HPP,1995,2026,mapped,gen.unit,plant.tkibuli_hpp,
+Vardnili HPP,1995,2026,mapped,gen.unit,plant.vardnili,
+Vartsikhe Hydroplant Cascade,1995,2026,mapped,gen.unit,plant.vartsikhe_cascade,
+Zahesi HPP,1995,2026,mapped,gen.unit,plant.zahesi,
+Zhinvali HPP,1995,2026,mapped,gen.unit,plant.zhinvali,
+Gardabani Energy Blocks #IX-X,1995,2026,mapped,gen.unit,plant.gardabani_blocks_ix_x,"KA names the operator (თბილსრესი (300), ეი ი ეს ენერგეტიკა (300)); not linked to Gardabani Energy Block #IX"
+Gardabani Energy Block #IX,1995,2026,mapped,gen.unit,plant.gardabani_block_ix,KA operator names change (ეი ი ეს / მტკვარი ენერგეტიკა / მტკვარი ენერჯი); not linked to blocks IX-X
+Gpower,1995,2026,mapped,gen.unit,plant.gpower,"KA: აირტურბინა (2006-2010), ჯიფაუერი (2011+)"
+Khadori HPP,1995,2026,mapped,gen.unit,plant.khadori,
+Dzevruli HPP,1995,2026,mapped,gen.unit,plant.dzevruli,
+Moonlake Georgia,1995,2026,mapped,gen.unit,plant.moonlake_georgia,
+Satskhenisi HPP,1995,2026,mapped,gen.unit,plant.satskhenisi,
+Tetrikhevi HPP,1995,2026,mapped,gen.unit,plant.tetrikhevi,
+Tkibuli TPP,1995,2026,mapped,gen.unit,plant.tkibuli_tpp,KA wording varies (თეცი/თესი/თბოსადგური)
+Larsi HPP,1995,2026,mapped,gen.unit,plant.larsi,
+Paravani HPP,1995,2026,mapped,gen.unit,plant.paravani,
+Gardabani TP,1995,2026,mapped,gen.unit,plant.gardabani_tp,
+Dariali HPP,1995,2026,mapped,gen.unit,plant.dariali,
+Khelvachauri HPP 1,1995,2026,mapped,gen.unit,plant.khelvachauri_1,
+Shuakhevi HPP,1995,2026,mapped,gen.unit,plant.shuakhevi,
+Kirnati HPP,1995,2026,mapped,gen.unit,plant.kirnati,
+OLD ENERGY HPP,1995,2026,mapped,gen.unit,plant.old_energy_hpp,
+Gardabani TP-2,1995,2026,mapped,gen.unit,plant.gardabani_tp_2,
+Mestiachala 1 HPP,1995,2026,mapped,gen.unit,plant.mestiachala_1,
+Mestiachala 2 HPP,1995,2026,mapped,gen.unit,plant.mestiachala_2,
+Khobi 2 HPP,1995,2026,mapped,gen.unit,plant.khobi_2,
+Mtkvari HPP,1995,2026,mapped,gen.unit,plant.mtkvari_hpp,
+Chiora HPP,1995,2026,mapped,gen.unit,plant.chiora,
+Qartli Wind Farm,1995,2026,mapped,gen.unit,plant.qartli_wf,
+Ruisi Wind Farm,1995,2026,mapped,gen.unit,plant.ruisi_wf,
+Zemo Wind Farm,1995,2026,mapped,gen.unit,plant.zemo_wf,
+Bakhvi 2b HPP,1995,2026,mapped,gen.unit,plant.bakhvi_2b,
+Gardabani TP (Testing),2015,2015,unresolved,,,commissioning-test row; identity with Gardabani TP (2016+) not asserted by source

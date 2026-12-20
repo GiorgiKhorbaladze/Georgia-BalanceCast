@@ -47,7 +47,7 @@ def row_tokens(line: str) -> tuple[str, list[str]]:
     return " ".join(label_parts), nums
 
 
-_MONTH_HEADER = re.compile(r"\bJanuary\b.*\bDecember\b", re.I)
+_MONTH_HEADER = re.compile(r"(January|ianvari|იანვარი).*(December|dekemberi|დეკემბერი)", re.I)
 
 
 def source_rows(lines: list[str]) -> tuple[list[tuple[str, list[str]]], int]:
@@ -84,9 +84,15 @@ def compare(parsed, lines: list[str]) -> dict:
     text_rows, excluded = source_rows(lines)
     used = set()
     res = {"rows": len(by_row), "source_numeric_rows": len(text_rows), "source_lines_excluded": excluded,
-           "matched": 0, "mismatched": [], "not_found": [], "unconsumed_source_rows": []}
+           "matched": 0, "blank_rows": 0, "mismatched": [], "not_found": [], "unconsumed_source_rows": []}
     for rn in sorted(by_row):
         mine = [c.value for c in sorted(by_row[rn], key=lambda c: (c.column == "total", c.column)) if c.value is not None]
+        if not mine:
+            # an all-blank row has no numeric line in the text; it must not consume the next
+            # row with the same label (e.g. repeated "- Export"). Any numeric line left over
+            # for it is still reported as an unconsumed source row.
+            res["blank_rows"] += 1
+            continue
         cand = [i for i, (lab, _) in enumerate(text_rows) if lab == labels[rn] and i not in used]
         if not cand:
             res["not_found"].append(labels[rn])
@@ -100,7 +106,7 @@ def compare(parsed, lines: list[str]) -> dict:
         if theirs == mine:
             res["matched"] += 1
         else:
-            res["mismatched"].append({"row": labels[rn], "pdfplumber": [str(v) for v in mine],
+            res["mismatched"].append({"row_no": rn, "row": labels[rn], "pdfplumber": [str(v) for v in mine],
                                       "pdftotext": text_rows[i][1]})
     for i, (lab, nums) in enumerate(text_rows):
         if i not in used:

@@ -2,7 +2,23 @@
 
 Command: `python scripts/phase1a_audit.py`. Exit code 0 = PASS. Any of the following gives a non-zero exit: download/parse failure, parser error, discrepancy, not-evaluable check, inventory or validated-coverage gap, incomplete rule coverage, or a cross-extractor mismatch (either side).
 
-## Correction round 2 (current code)
+## Phase 1B(a) (parser gse-actual-pdf/0.2.0, current code)
+| Run | Start (UTC) | Precondition | Download events | Cache events | Inventory | Checks | Cross-extractor EN | Problems | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| 5 | 2026-12-20 10:58:18 | committed manifest, `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
+| 6 | 2026-12-20 11:02:03 | warm cache | 121 unchanged | 121 present | same | identical | identical | 0 | PASS, exit 0 |
+
+| 7 | 2026-12-20 11:16:41 | QA round 1 corrections; `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
+| 8 | 2026-12-20 11:19:20 | warm cache | 121 unchanged | 121 present | same | identical | identical | 0 | PASS, exit 0 |
+
+After run 8: `scripts/build_gse_actual.py` PASS against the committed baseline; `observations.csv` and
+`ka_en_pairing_findings.csv` byte-identical to HEAD d72849e; `coverage.json` gains `row_labels` only; KA
+cross-extractor: 30 years ok, 2016 `reviewed_exception`, 2000 not applicable.
+
+After run 6: `scripts/build_gse_actual.py` PASS (20,280 records; with the committed `coverage.json` as baseline,
+no coverage regression).
+
+## Correction round 2 (Phase 1A code, kept for history)
 | Run | Start (UTC) | Precondition | Download events | Cache events | Inventory (GSE actual EN / forecast EN / ESCO) | Checks | Cross-extractor (parser rows / matched / source numeric rows / unconsumed) | Problems | Result |
 |---|---|---|---|---|---|---|---|---|---|
 | 3 | 2026-12-20 10:10:26 | committed manifest, `data/raw/` deleted | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok, no new years | 3351 ok, 284 ok_blank_convention | 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |

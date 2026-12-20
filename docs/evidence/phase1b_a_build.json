@@ -1,0 +1,864 @@
+{
+ "parser_version": "gse-actual-pdf/0.2.0",
+ "years": [
+  {
+   "year": 1995,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "zero_vs_blank": 3
+   }
+  },
+  {
+   "year": 1996,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 1997,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 1998,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "zero_vs_blank": 1
+   }
+  },
+  {
+   "year": 1999,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 41,
+    "matched": 41,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2000,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "not_applicable",
+   "cross_extractor_ka": null,
+   "pairing": "no_georgian_edition",
+   "pairing_counts": {
+    "no_georgian_edition": 1
+   }
+  },
+  {
+   "year": 2001,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2002,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2003,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2004,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2005,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 42,
+    "matched": 42,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2006,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2007,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2008,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2009,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 45,
+    "matched": 45,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 45,
+    "matched": 45,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2010,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 43,
+    "matched": 43,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2011,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 44,
+    "matched": 44,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 44,
+    "matched": 44,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2012,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 79
+   }
+  },
+  {
+   "year": 2013,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 45,
+    "matched": 45,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 45,
+    "matched": 45,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {}
+  },
+  {
+   "year": 2014,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 46,
+    "matched": 46,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "zero_vs_blank": 12
+   }
+  },
+  {
+   "year": 2015,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 47,
+    "matched": 47,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 47,
+    "matched": 47,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "zero_vs_blank": 5,
+    "precision_difference": 25
+   }
+  },
+  {
+   "year": 2016,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 50,
+    "matched": 50,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "reviewed_exception",
+   "cross_extractor_ka": {
+    "ok": false,
+    "rows": 50,
+    "matched": 46,
+    "blank_rows": 0,
+    "mismatched": [
+     {
+      "row_no": 36,
+      "row": "- მიღება",
+      "pdfplumber": [
+       "89.726",
+       "111.400",
+       "125.5198",
+       "23.0972",
+       "0.35",
+       "0.94",
+       "1.23",
+       "0.00",
+       "0.0915",
+       "0",
+       "2.99834",
+       "13.80588",
+       "369.2"
+      ],
+      "pdftotext": [
+       "125.5198",
+       "23.0972",
+       "0.35",
+       "0.94",
+       "1.23",
+       "0.00",
+       "0.0915",
+       "0",
+       "2.99834",
+       "13.80588",
+       "369.2"
+      ]
+     },
+     {
+      "row_no": 37,
+      "row": "- გაცემა",
+      "pdfplumber": [
+       "0.014",
+       "0.001",
+       "0.001",
+       "81.74",
+       "61.84",
+       "3.99",
+       "0.00",
+       "0",
+       "0",
+       "0.003045",
+       "0",
+       "147.5890"
+      ],
+      "pdftotext": [
+       "0.001",
+       "0.001",
+       "81.74",
+       "61.84",
+       "3.99",
+       "0.00",
+       "0",
+       "0",
+       "0.003045",
+       "0",
+       "147.5890"
+      ]
+     },
+     {
+      "row_no": 39,
+      "row": "- მიღება",
+      "pdfplumber": [
+       "3.399",
+       "9.708",
+       "7.7707",
+       "1.6245",
+       "2.39",
+       "0.00",
+       "4.08",
+       "10.46",
+       "24.092",
+       "16.85134",
+       "9.72469",
+       "19.67982",
+       "109.8"
+      ],
+      "pdftotext": [
+       "7.7707",
+       "1.6245",
+       "2.39",
+       "0.00",
+       "4.08",
+       "10.46",
+       "24.092",
+       "16.85134",
+       "9.72469",
+       "19.67982",
+       "109.8"
+      ]
+     },
+     {
+      "row_no": 40,
+      "row": "- გაცემა",
+      "pdfplumber": [
+       "0.004",
+       "0",
+       "0",
+       "2.04",
+       "0.00",
+       "3.24",
+       "0.04",
+       "0.0971",
+       "0.00616",
+       "0.000797",
+       "0.02141",
+       "5.4476"
+      ],
+      "pdftotext": [
+       "0",
+       "0",
+       "2.04",
+       "0.00",
+       "3.24",
+       "0.04",
+       "0.0971",
+       "0.00616",
+       "0.000797",
+       "0.02141",
+       "5.4476"
+      ]
+     }
+    ],
+    "not_found": [],
+    "unconsumed_source_rows": [
+     {
+      "label": "",
+      "values": [
+       "89.726",
+       "111.400"
+      ]
+     },
+     {
+      "label": "",
+      "values": [
+       "0.014"
+      ]
+     },
+     {
+      "label": "",
+      "values": [
+       "3.399",
+       "9.708"
+      ]
+     },
+     {
+      "label": "",
+      "values": [
+       "0.004"
+      ]
+     }
+    ]
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 97,
+    "zero_vs_blank": 20
+   }
+  },
+  {
+   "year": 2017,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 56,
+    "matched": 56,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 56,
+    "matched": 56,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 488
+   }
+  },
+  {
+   "year": 2018,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 58,
+    "matched": 58,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 58,
+    "matched": 58,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 1
+   }
+  },
+  {
+   "year": 2019,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 61,
+    "matched": 61,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 61,
+    "matched": 61,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 3
+   }
+  },
+  {
+   "year": 2020,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 61,
+    "matched": 61,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 61,
+    "matched": 61,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 4
+   }
+  },
+  {
+   "year": 2021,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 60,
+    "matched": 60,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 60,
+    "matched": 60,
+    "blank_rows": 0,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 9
+   }
+  },
+  {
+   "year": 2022,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 60,
+    "matched": 60,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 60,
+    "matched": 56,
+    "blank_rows": 4,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 49,
+    "zero_vs_blank": 4
+   }
+  },
+  {
+   "year": 2023,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 59,
+    "matched": 59,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 59,
+    "matched": 56,
+    "blank_rows": 3,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 55,
+    "zero_vs_blank": 3
+   }
+  },
+  {
+   "year": 2024,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 60,
+    "matched": 60,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 60,
+    "matched": 58,
+    "blank_rows": 2,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "zero_vs_blank": 2,
+    "precision_difference": 6
+   }
+  },
+  {
+   "year": 2025,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 63,
+    "matched": 63,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 63,
+    "matched": 62,
+    "blank_rows": 1,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 63,
+    "zero_vs_blank": 1
+   }
+  },
+  {
+   "year": 2026,
+   "cross_extractor_en": {
+    "ok": true,
+    "rows": 67,
+    "matched": 67,
+    "blank_rows": 0
+   },
+   "cross_extractor_ka_status": "ok",
+   "cross_extractor_ka": {
+    "ok": true,
+    "rows": 67,
+    "matched": 61,
+    "blank_rows": 6,
+    "mismatched": [],
+    "not_found": [],
+    "unconsumed_source_rows": []
+   },
+   "pairing": "paired",
+   "pairing_counts": {
+    "precision_difference": 65,
+    "zero_vs_blank": 6
+   }
+  }
+ ]
+}
