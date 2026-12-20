@@ -16,6 +16,8 @@ import argparse
 from decimal import Decimal
 import csv
 import json
+import os
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -28,7 +30,9 @@ from balancecast.normalize.forecast import load_editions, observations  # noqa: 
 from balancecast.parsers.gse_forecast import parse_pdf  # noqa: E402
 from balancecast.raw_store import RawStore  # noqa: E402
 from balancecast.validation.forecast_checks import (check_anomalies, consistency_findings,  # noqa: E402
-                                                    explain_with_tokens, verify_order)
+                                                    explain_with_tokens, quarter_vs_annual, verify_order)
+from balancecast.validation.forecast_structure import (compare_coverage, coverage_entry,  # noqa: E402
+                                                       structure_problems)
 from balancecast.validation.forecast_crosscheck import compare_page, page_lines, text_values  # noqa: E402
 
 ATTRIBUTION = ("Source: Georgian State Electrosystem (GSE), forecast electricity (capacity) balances of Georgia as "
@@ -41,23 +45,12 @@ def order_text(path) -> str:
     return subprocess.run(["pdftotext", str(path), "-"], capture_output=True, text=True, check=True).stdout
 
 
-def compare_coverage(prev: dict, new: dict, accept) -> list[dict]:
-    out = []
-    for y, p in prev.items():
-        n = new.get(y)
-        if n is None:
-            out.append({"year": int(y), "problem": "coverage:year_missing"})
-            continue
-        if int(y) in accept:
-            continue
-        for k in ("sha256", "order_sha256", "edition_class", "order_no"):
-            if p.get(k) != n.get(k):
-                out.append({"year": int(y), "problem": f"coverage:{k}_changed", "before": p.get(k), "after": n.get(k)})
-        for pg, labels in p["row_labels"].items():
-            missing = [l for l in labels if l not in n["row_labels"].get(pg, [])]
-            if missing:
-                out.append({"year": int(y), "problem": "coverage:rows_missing", "page": pg, "rows": missing})
-    return out
+def git_head(root: Path) -> str | None:
+    try:
+        return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except Exception:
+        return None
 
 
 # Like-for-like rows of the forecast balance page (supply table) and the accepted actual dataset.
@@ -108,7 +101,8 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
     docs = store.manifest["documents"]
     inv = json.loads((root / "data" / "manifests" / "expected_inventory.json").read_text())["gse_forecast_en"]
     editions = load_editions(root / "data" / "registry" / "gse_forecast_editions.csv")
-    anomalies = json.loads((root / "data" / "registry" / "gse_forecast_source_anomalies.json").read_text())["anomalies"]
+    areg = json.loads((root / "data" / "registry" / "gse_forecast_source_anomalies.json").read_text())
+    anomalies, page_notes = areg["anomalies"], areg.get("reviewed_page_notes", [])
     problems, records, findings, coverage, evidence = [], [], [], {}, []
 
     balances: dict[int, list[str]] = {}
@@ -167,24 +161,27 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
             xpages[pg.page] = x
         probs, accepted = check_anomalies(y, v["sha256"], p.issues, xpages, anomalies)
         problems += probs
-        fnd = consistency_findings(p)
+        sprobs, page_findings = structure_problems(p, v["sha256"], page_notes)
+        problems += sprobs
+        fnd = consistency_findings(p) + page_findings
         by_cell = {}
         for f in fnd:
-            by_cell.setdefault((f["page"], f["table_no"], f["row_no"], f["column"]), []).append(
-                f"source_check:{f['check']}:{f.get('status', 'differs')}")
+            if "row_no" in f:
+                by_cell.setdefault((f["page"], f["table_no"], f["row_no"], f["column"]), []).append(
+                    f"source_check:{f['check']}:{f['status']}")
+        # every quarterly energy cell carries its comparison with the annual page (equal, differs, ...)
+        for key, (status, _) in quarter_vs_annual(p).items():
+            by_cell.setdefault(key, []).append(f"quarter_vs_annual:{status}")
+        stale = {f["page"] for f in page_findings if f["check"] == "page_year_inconsistent"}
+        for c in p.cells:
+            if c.page in stale:
+                by_cell.setdefault((c.page, c.table_no, c.row_no, c.column), []).append(
+                    "source_check:page_year_inconsistent")
         findings += [{"reference_year": y, **f} for f in fnd]
         doc = {"file_id": ed["balance_file_id"], "url": rec["current_url"], "sha256": v["sha256"],
                "source_version": len(rec["versions"]), "retrieved_at": v["first_seen"]}
         records += observations(p, doc, ed, by_cell)
-        labels = {}
-        for c in p.cells:
-            lst = labels.setdefault(str(c.page), [])
-            if c.label not in lst:
-                lst.append(c.label)
-        coverage[str(y)] = {"file_id": ed["balance_file_id"], "sha256": v["sha256"], "order_file_id": ed["order_file_id"],
-                            "order_sha256": ov["sha256"], "order_no": ed["order_no"], "edition_class": ed["edition_class"],
-                            "pages": len(p.pages), "cells": dict(sorted(Counter(c.status for c in p.cells).items())),
-                            "row_labels": labels}
+        coverage[str(y)] = coverage_entry(p, ed, v["sha256"], ov["sha256"])
         evidence.append({"year": y, "pages": len(p.pages), "cells": len(p.cells),
                          "cross_extractor": {"pages_ok": sum(x["ok"] for x in xpages.values()),
                                              "pages_explained_by_reviewed_anomaly": sorted(
@@ -197,16 +194,18 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
         problems.append({"problem": "record_id_collision"})
     if baseline.exists():
         prev = json.loads(baseline.read_text())["years"]
-        problems += compare_coverage(prev, coverage, accept)
+        problems += compare_coverage(prev, coverage, accept, git_head(root),
+                                     __import__("datetime").date.today().isoformat())
     elif not bootstrap:
         problems.append({"problem": "coverage:baseline_missing", "path": str(baseline)})
     if problems:
         print(json.dumps({"status": "FAIL", "n_problems": len(problems), "problems": problems[:40]},
                          ensure_ascii=False, indent=1, default=str))
         return 1
-    out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("observations_*.csv"):
-        old.unlink()
+    # write everything to a staging directory first; the accepted outputs are replaced only once all files exist
+    final, out = out, out.parent / (out.name + ".staging")
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
     for y in sorted({r["reference_year"] for r in records}):  # one file per edition year (review size)
         with open(out / f"observations_{y}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, list(records[0]), lineterminator="\n")
@@ -220,7 +219,7 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
         w.writeheader()
         w.writerows(comp)
     cols = ["reference_year", "check", "status", "page", "table_no", "row_no", "column", "label", "months_sum", "total",
-            "diff", "annual", "quarter"]
+            "diff", "annual", "quarter", "annual_page", "annual_row_no"]
     with open(out / "source_consistency_findings.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, cols, lineterminator="\n")
         w.writeheader()
@@ -228,6 +227,14 @@ def build(root: Path, out: Path, accept: set[int], evidence_path: Path | None, b
             w.writerow({k: ("" if r.get(k) is None else r[k]) for k in cols})
     (out / "coverage.json").write_text(json.dumps({"dataset": "gse_forecast_balance", "attribution": ATTRIBUTION,
                                                    "years": coverage}, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    final.mkdir(parents=True, exist_ok=True)
+    staged = {f.name for f in out.iterdir()}
+    for old in final.glob("observations_*.csv"):
+        if old.name not in staged:
+            old.unlink()
+    for name in sorted(staged):
+        os.replace(out / name, final / name)
+    out.rmdir()
     if evidence_path:
         evidence_path.write_text(json.dumps({"parser_version": records[0]["parser_version"], "years": evidence},
                                             ensure_ascii=False, indent=1) + "\n")

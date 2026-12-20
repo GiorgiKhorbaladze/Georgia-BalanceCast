@@ -213,7 +213,7 @@ def test_repo_edition_registry_and_rules(tmp_path):
         load_editions(bad)
 
 
-ED = {"order_no": "1-1/189", "order_date": "2025-05-22", "evidence_phrase": "ჩამოყალიბდეს ახალი თანდართული რედაქციით",
+ED = {"order_action": "replace_annex", "order_no": "1-1/189", "order_date": "2025-05-22", "evidence_phrase": "ჩამოყალიბდეს ახალი თანდართული რედაქციით",
       "edition_class": "revised", "prospective_scoring_eligible": "false"}
 TXT = "№ 1-1/189 ... „2025 წლის ელექტროენერგიის (სიმძლავრის) ბალანსი“ 2025 წლის 1 იანვრიდან ... ჩამოყალიბდეს ახალი თანდართული რედაქციით."
 
@@ -306,6 +306,9 @@ def _patch_builder(monkeypatch, m):
                                                           " ".join(["0,5"] * 11 + ["5,5"]),
                                                           " ".join(["2,0"] * 12 + ["24,0"])])
     monkeypatch.setattr(m.RawStore, "cached_path", lambda self, sha, ext: Path(sha + ".pdf"))
+    # the one-page synthetic edition is not a complete 4 x 5 edition; structure is tested separately below
+    monkeypatch.setattr(m, "structure_problems", lambda p, sha, notes: ([], []))
+    monkeypatch.setattr(m, "git_head", lambda root: "abc123")
 
 
 def _build(tmp_path, monkeypatch, root, bootstrap=True, accept=()):
@@ -324,6 +327,7 @@ def test_builder_pass_then_baseline(tmp_path, monkeypatch):
     jan = next(r for r in comp if r["reference_year"] == "2025" and r["period"] == "1")
     assert jan["comparison_basis"] == "same_period" and Decimal(jan["forecast_minus_actual_mwh"]) == Decimal("100")
     assert {r["prospective_scoring_eligible"] for r in comp} == {"false"}
+    assert not (tmp_path / "out.staging").exists()
     assert next(r for r in comp if r["reference_year"] == "2026")["comparison_basis"] == "no_actual"
     rc, _ = _build(tmp_path, monkeypatch, root, bootstrap=False)       # committed baseline reproduces
     assert rc == 0
@@ -361,8 +365,14 @@ def test_builder_revision_needs_acceptance(tmp_path, monkeypatch, capsys):
         d["documents"][f"gse:forecast_balance:{lang}:182"]["versions"].append({"sha256": "new", "first_seen": "x"})
     man.write_text(json.dumps(d))
     assert _build(tmp_path, monkeypatch, root, bootstrap=False)[0] == 1
-    assert "coverage:sha256_changed" in capsys.readouterr().out
+    assert "coverage:file_changed" in capsys.readouterr().out
     assert _build(tmp_path, monkeypatch, root, bootstrap=False, accept=[2026])[0] == 0
+    cov = json.loads((tmp_path / "out" / "coverage.json").read_text())["years"]["2026"]
+    assert cov["sha256"] == "new" and cov["previous_revisions"][0]["sha256"] == "b2026"
+    assert cov["previous_revisions"][0]["previous_data_git_ref"] == "abc123"
+    assert _build(tmp_path, monkeypatch, root, bootstrap=False)[0] == 0          # history carried forward
+    cov = json.loads((tmp_path / "out" / "coverage.json").read_text())["years"]["2026"]
+    assert len(cov["previous_revisions"]) == 1
 
 
 def test_builder_unexplained_crosscheck_fails(tmp_path, monkeypatch, capsys):
@@ -397,3 +407,189 @@ def test_consumer_printed_number_is_split_from_label(glued):
     parse_page(ws, eg, 4, 2026, out)
     c = next(c for c in out.cells if c.column == "01" and c.printed_no)
     assert (c.printed_no, c.label) == ("10", 'შპს "აითილები"') and out.pages[0].page_kind == "consumers"
+
+
+def test_builder_failure_leaves_accepted_output_untouched(tmp_path, monkeypatch):
+    root = _root(tmp_path)
+    assert _build(tmp_path, monkeypatch, root)[0] == 0
+    before = {f.name: f.read_bytes() for f in (tmp_path / "out").iterdir()}
+    inv = root / "data" / "manifests" / "expected_inventory.json"
+    inv.write_text(json.dumps({"gse_forecast_en": {"first": 2024, "last": 2026}}))
+    assert _build(tmp_path, monkeypatch, root, bootstrap=False)[0] == 1
+    assert {f.name: f.read_bytes() for f in (tmp_path / "out").iterdir()} == before
+
+
+# ---------- QA round 1 regressions ----------
+from balancecast.parsers.gse_forecast import FCell, ForecastPage, check_units, unit_markers  # noqa: E402
+from balancecast.validation.forecast_checks import listing_date, quarter_vs_annual  # noqa: E402
+from balancecast.validation.forecast_structure import compare_coverage, coverage_entry, structure_problems  # noqa: E402
+
+
+def _cells(page, period, kind, rows, table=1, section="consumption"):
+    """rows: [(label, {month: value or None})] -> energy cells of a full row on an annual or quarterly page."""
+    out = []
+    for r, (label, vals) in enumerate(rows, 1):
+        if period == "year":
+            cols = [(f"{m:02d}", m, "energy") for m in range(1, 13)] + [("total", None, "energy")]
+        else:
+            q = {"q1": (1, 2, 3), "q2": (4, 5, 6), "q3": (7, 8, 9), "q4": (10, 11, 12)}[period]
+            cols = [(f"{m:02d}:{k}", m, k) for m in q for k in ("energy", "min", "max")]
+        for col, m, meas in cols:
+            v = vals.get(m) if meas == "energy" and m else None
+            out.append(FCell(page, table, section, r, label, col, m, meas, "u", None if v is None else str(v),
+                             None if v is None else Decimal(str(v)), "value" if v is not None else "blank"))
+    return out
+
+
+def _edition(pages):
+    p = ParsedForecast(2021)
+    for page, kind, period, rows in pages:
+        p.pages.append(ForecastPage(page, "t", kind, period, 2021))
+        p.cells += _cells(page, period, kind, rows)
+    return p
+
+
+def test_same_label_under_different_parents_is_not_cross_matched():
+    """QA P1: 2021 p.1 rows 14 and 18 are both "საჯარო მიმწოდებელი" (Tbilisi company / EP Georgia)."""
+    rows_a = [("თბილისის კომპანია", {7: 300}), ("საჯარო მიმწოდებელი", {7: 116.5}),
+              ("ეპ ჯორჯია მიწოდება", {7: 400}), ("საჯარო მიმწოდებელი", {7: 135.5})]
+    p = _edition([(1, "balance", "year", rows_a), (13, "balance", "q3", rows_a)])
+    res = {k[2]: s for k, (s, a) in quarter_vs_annual(p).items() if k[3] == "07:energy"}
+    assert res == {1: "equal", 2: "equal", 3: "equal", 4: "equal"}
+    swapped = [rows_a[0], rows_a[3], rows_a[2], rows_a[1]]            # identical labels, parents preserved
+    p = _edition([(1, "balance", "year", rows_a), (13, "balance", "q3", [rows_a[0], ("საჯარო მიმწოდებელი", {7: 135.5}),
+                                                                          rows_a[2], ("საჯარო მიმწოდებელი", {7: 116.5})])])
+    res = {k[2]: s for k, (s, a) in quarter_vs_annual(p).items() if k[3] == "07:energy"}
+    assert res[2] == "differs" and res[4] == "differs"               # reported against the right parent row
+    del swapped
+
+
+def test_ambiguous_repeated_label_is_not_evaluable():
+    rows_a = [("ა", {7: 1}), ("ბ", {7: 2}), ("ბ", {7: 3})]           # repeated label with the same anchor
+    p = _edition([(1, "balance", "year", rows_a), (13, "balance", "q3", rows_a)])
+    st = [s for k, (s, a) in quarter_vs_annual(p).items() if k[2] in (2, 3) and k[3] == "07:energy"]
+    assert st == ["not_evaluable_ambiguous_row", "not_evaluable_ambiguous_row"]
+
+
+def test_quarterly_flag_is_neutral_and_classified():
+    p = _edition([(1, "balance", "year", [("ა", {7: 1})]), (13, "balance", "q3", [("ა", {7: 1}), ("ზ", {7: 5})])])
+    doc = {"file_id": 1, "url": "u", "sha256": "s", "source_version": 1, "retrieved_at": "t"}
+    recs = observations(p, doc, ED | {"order_no": "1-1/1"})
+    q = [r for r in recs if r["page_period"] == "q3" and r["measure"] == "energy"]
+    assert all("quarterly_energy_not_additive" in r["quality_flags"] for r in q)
+    assert not any("duplicate_of_annual" in r["quality_flags"] for r in recs)
+
+
+def _full_edition(drop=None, dup=None, cut=None):
+    pages, n = [], 0
+    for per in ("year", "q1", "q2", "q3", "q4"):
+        for kind in ("balance", "plants", "small_hpp", "consumers"):
+            n += 1
+            if (kind, per) == drop:
+                continue
+            pages.append((n, kind, per, [("ა", {1: 1, 4: 1, 7: 1, 10: 1})]))
+            if (kind, per) == dup:
+                n += 1
+                pages.append((n, kind, per, [("ა", {})]))
+    p = _edition(pages)
+    if cut:
+        p.cells = [c for c in p.cells if not (c.page == 1 and c.column == cut)]
+    return p
+
+
+def test_structure_gate():
+    assert structure_problems(_full_edition(), "s", [])[0] == []
+    probs = structure_problems(_full_edition(drop=("plants", "q2")), "s", [])[0]
+    assert [x["problem"] for x in probs] == ["structure:page_kind_period_count"]
+    assert structure_problems(_full_edition(dup=("consumers", "q4")), "s", [])[0][0]["count"] == 2
+    probs = structure_problems(_full_edition(cut="total"), "s", [])[0]
+    assert probs[0]["problem"] == "structure:incomplete_row" and probs[0]["missing"] == ["total"]
+
+
+class _I(I):
+    pass
+
+
+def test_page_notes_must_be_reviewed_and_observed():
+    p = _full_edition()
+    p.issues = [I("empty_page", "only a page-number footer", 5, "warning"),
+                I("page_year_inconsistent", "title 2021, table headers [2022]", 20, "warning")]
+    note = {"reference_year": 2021, "sha256": "s", "page": 5, "code": "empty_page", "text": "only a page-number footer"}
+    probs, f = structure_problems(p, "s", [note])
+    assert probs == [] and {x["check"] for x in f} == {"empty_page", "page_year_inconsistent"}
+    assert structure_problems(p, "s", [])[0][0]["problem"] == "unreviewed_page_note"
+    assert structure_problems(p, "other", [note])[0][0]["problem"] == "page_note_registry_sha_mismatch"
+    p.issues = []
+    assert structure_problems(p, "s", [note])[0][0]["problem"] == "page_note_not_observed"
+
+
+def test_coverage_same_file_regression_and_history():
+    ed = {"balance_file_id": 1, "order_file_id": 2, "order_no": "1-1/1", "order_date": "2026-01-08",
+          "edition_class": "original"}
+    full = coverage_entry(_full_edition(), ed, "s", "o")
+    one = coverage_entry(_edition([(1, "balance", "year", [("ა", {1: 1})])]), ed, "s", "o")   # pages 20 -> 1
+    new = {"2021": dict(one)}
+    assert compare_coverage({"2021": full}, new, set(), "g", "d")[0]["problem"] == "coverage:same_file_output_changed"
+    new = {"2021": dict(one)}
+    assert compare_coverage({"2021": full}, new, {2021}, "g", "d") == []
+    assert new["2021"]["previous_revisions"][0]["pages"] == full["pages"]
+    assert compare_coverage({"2021": full}, {}, {2021}, "g", "d")[0]["problem"] == "coverage:year_missing"
+    rep = coverage_entry(_edition([(1, "balance", "year", [("ბ", {1: 1}), ("ბ", {1: 1})])]), ed, "s", "o")
+    assert [r[2] for r in rep["pages"]["1"]["rows"]] == ["ბ", "ბ"]                    # repeated labels counted
+
+
+def test_edition_rules(tmp_path):
+    from balancecast.normalize.forecast import ACTION_RULES
+    src = ROOT / "data" / "registry" / "gse_forecast_editions.csv"
+    with open(src, encoding="utf-8") as f:
+        r = csv.DictReader(f)
+        fields, rows = r.fieldnames, list(r)
+    def check(year, **chg):
+        rs = [dict(x) for x in rows]
+        i = next(i for i, x in enumerate(rs) if x["reference_year"] == str(year))
+        rs[i].update(chg)
+        bad = tmp_path / "e.csv"
+        with open(bad, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fields)
+            w.writeheader()
+            w.writerows(rs)
+        return load_editions(bad)
+    with pytest.raises(ValueError):
+        check(2025, edition_class="original", prospective_scoring_eligible="true")   # replace phrase, class original
+    with pytest.raises(ValueError):
+        check(2025, order_action="other")
+    with pytest.raises(ValueError):
+        check(2026, prospective_scoring_eligible="true")                             # approved after 1 January
+    assert check(2026, order_date="2025-12-20", prospective_scoring_eligible="true")[2026]
+    assert ACTION_RULES["add_annex"][0] == "original"
+
+
+def test_listing_date_and_full_date_check():
+    assert listing_date("May 22, 2025, order № 1-1/189") == "2025-05-22"
+    assert listing_date("8 January, 2020, order № 1-1/8") == "2020-01-08"
+    assert listing_date("2023 წლის 18 აგვისტოს ბრძანება № 1-1/329") == "2023-08-18"
+    ed = ED | {"order_action": "replace_annex"}
+    assert verify_order(2025, ed, TXT, "May 22, 2025, order № 1-1/189") == []
+    assert verify_order(2025, ed | {"order_date": "2025-04-22"}, TXT, "May 22, 2025, order № 1-1/189")
+    assert verify_order(2025, ed | {"edition_class": "original"}, TXT, "May 22, 2025, order № 1-1/189")
+
+
+def _chars(lines):
+    out = []
+    for top, text in lines:
+        for i, ch in enumerate(text):
+            out.append({"text": ch, "x0": 10 + 4 * i, "top": top, "size": 6.0})
+    return out
+
+
+def test_units_from_characters():
+    hdr = [(10, "ენერგია"), (11.5, "(მლნ.კვტ.სთ)"), (10, " სიმძლავრე (მგვტ)")]
+    assert unit_markers(_chars(hdr))[:2] == (1, 1)
+    assert unit_markers(_chars([(10, "(ათას კვტ.სთ)")]))[2]                         # unknown unit is reported
+    p = ParsedForecast(2026)
+    p.pages.append(ForecastPage(1, "t", "balance", "year", 2026))
+    check_units(p, 1, _chars([(10, "(მლნკვტსთ)")]))
+    with pytest.raises(StructureError):
+        check_units(p, 1, _chars([(10, "(გვტსთ)")]))                                # altered unit fails
+    with pytest.raises(StructureError):
+        check_units(p, 1, _chars([(10, "(მლნკვტსთ) (მგვტ)")]))                      # capacity unit on annual page

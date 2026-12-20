@@ -74,7 +74,7 @@ Blank cells stay blank.
   line bucket. Fix: words are grouped into lines by a tolerance (0.4 × font size), then read left to right.
   On non-consumer pages only these two labels changed (all 8 editions checked).
 
-Effect: quarter-vs-annual rows with no same-label annual row fell from 645 to 165. Parser version
+Effect: quarterly energy cells with no same-label annual row fell from 645 to 165 (cell comparisons, not rows). Parser version
 `gse-forecast-pdf/0.2.0`; tests in `tests/unit/test_gse_forecast.py`.
 
 ## Reviewed source anomalies (`data/registry/gse_forecast_source_anomalies.json`)

@@ -7,12 +7,18 @@ Command: `python scripts/phase1a_audit.py`. Exit code 0 = PASS. Any of the follo
 |---|---|---|---|---|---|---|---|---|
 | 9 | 2026-12-20 12:45:55 | `data/raw/` moved away (empty cache) | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok, no new years | 3351 ok, 284 ok_blank_convention; cross-extractor 1560 / 1560 / 1560 / 0 | 0 | PASS, exit 0 |
 | 10 | 2026-12-20 12:49:01 | warm cache | 121 unchanged | 121 present | same | identical | 0 | PASS, exit 0 |
+| 11 | 2026-12-20 14:57:37 | QA round 1 corrections; `data/raw/` moved away | 121 unchanged | 102 written, 19 present | 32 / 8 / 21, all ok | 3351 ok, 284 ok_blank_convention | 0 | PASS, exit 0 |
+| 12 | 2026-12-20 15:00:18 | warm cache | 121 unchanged | 121 present | same | identical | 0 | PASS, exit 0 |
 
 After run 10, on the freshly downloaded files: `scripts/build_gse_actual.py` PASS against the committed baseline
 (20,280 records; `data/published/gse_actual_balance/` byte-identical to main). `scripts/build_gse_forecast.py`
 PASS against the committed forecast baseline (76,385 records, 8 editions; outputs identical to the run before the
 audit). The manifest and `phase1a_validation.json` changed only in timestamps (`last_seen`, run times), so they
 were not committed.
+
+After run 12 (QA round 1 code): `build_gse_actual.py` PASS, `data/published/gse_actual_balance/` unchanged;
+`build_gse_forecast.py` PASS against the round-1 baseline (76,385 records), output byte-identical to the build
+before the audit and deterministic. Timestamp-only changes again not committed.
 
 ## Phase 1B(a) (parser gse-actual-pdf/0.2.0, current code)
 | Run | Start (UTC) | Precondition | Download events | Cache events | Inventory | Checks | Cross-extractor EN | Problems | Result |

@@ -369,6 +369,46 @@ def parse_page(words, edges, page_no: int, expected_year: int, out: ParsedForeca
         raise StructureError(f"page {page_no}: balance page without the consumption table")
 
 
+_UNIT_LIKE = re.compile(r"\w{0,3}(?:კვტ|გვტ|მვტ|ვტსთ)")
+
+
+def unit_markers(chars: list) -> tuple[int, int, list[str]]:
+    """Count printed unit labels on a page from its characters.
+
+    Lines are rebuilt from characters (same size, tops within 0.15 font size) because the
+    quarterly headers print "ენერგია" and "(მლნ.კვტ.სთ)" interleaved, which word extraction merges.
+    Returns (energy labels "მლნკვტსთ", capacity labels "მგვტ", any other unit-like strings)."""
+    if not chars:
+        return 0, 0, []
+    fs = sorted(c["size"] for c in chars)[len(chars) // 2]
+    lines: list[list] = []
+    for c in sorted(chars, key=lambda c: c["top"]):
+        for line in lines:
+            if abs(line[0]["top"] - c["top"]) <= 0.15 * fs and line[0]["size"] == c["size"]:
+                line.append(c)
+                break
+        else:
+            lines.append([c])
+    txt = [re.sub(r"[\s().]", "", "".join(c["text"] for c in sorted(l, key=lambda c: c["x0"]))) for l in lines]
+    e = sum(t.count("მლნკვტსთ") for t in txt)
+    m = sum(t.count("მგვტ") for t in txt)
+    other = [x for t in txt for x in _UNIT_LIKE.findall(t.replace("მლნკვტსთ", "|").replace("მგვტ", "|"))]
+    return e, m, other
+
+
+def check_units(out: ParsedForecast, page_no: int, chars: list) -> None:
+    """Fail unless the printed units match the fixed UNIT_OF mapping of this page's layout:
+    annual pages state the energy unit and no capacity unit; quarterly pages state the energy unit
+    and one capacity unit per min/max group pair (3 per table)."""
+    pg = next(p for p in out.pages if p.page == page_no)
+    tables = max((c.table_no for c in out.cells if c.page == page_no), default=0)
+    e, m, other = unit_markers(chars)
+    ok = not other and e >= 1 and (m == 0 if pg.period == "year" else m == 3 * tables)
+    if not ok:
+        raise StructureError(f"page {page_no}: printed units not as expected for a {pg.period} page "
+                             f"(energy labels {e}, capacity labels {m}, tables {tables}, other {other})")
+
+
 def parse_pdf(path, expected_year: int) -> ParsedForecast:
     out = ParsedForecast(expected_year)
     with pdfplumber.open(path) as pdf:
@@ -377,5 +417,8 @@ def parse_pdf(path, expected_year: int) -> ParsedForecast:
             if not words:
                 out.issues.append(Issue("warning", "empty_page", "page has no text", i))
                 continue
+            n = len(out.pages)
             parse_page(words, page.edges, i, expected_year, out)
+            if len(out.pages) > n:
+                check_units(out, i, page.chars)
     return out

@@ -70,11 +70,12 @@ Cross-source: 2020-2026 agree; 2019 differs by 7.9 GWh (flagged).
 * Edition evidence from the order text (D-020); KA and EN entries must be byte-identical.
 * Source consistency checks (reported, never corrected): month sum vs printed total on annual pages (tolerance:
   half a unit of the printed precision); quarterly vs annual energy for the same page kind, section, label and
-  month.
+  month, matched by parent-qualified row identity (ambiguous repeated labels are not evaluated).
 * Gates: 2019-2026 inventory, one balance file per year, record-id uniqueness, coverage baseline (D-023).
 * Results (8 editions, 160 parsed pages): 76,385 cells (76,161 value, 224 blank, 0 failed); 158 pages identical
-  across extractors, 2 explained by reviewed anomalies; findings: months_vs_total 4, quarter_vs_annual differs 16,
-  value_vs_blank 5, no same-label annual row 165 (mostly renamed rows between pages). See
+  across extractors, 2 explained by reviewed anomalies; findings: months_vs_total 4, quarter_vs_annual differs 4,
+  value_vs_blank 5, 165 quarterly energy cells with no same-label annual row (mostly renamed rows between pages),
+  18,558 equal, 0 ambiguous; 4 page_year_inconsistent pages; 2 reviewed page notes. See
   `docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`.
 
 ## Not yet implemented (Phase 1B(c), 1C)

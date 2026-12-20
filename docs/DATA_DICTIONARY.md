@@ -64,7 +64,7 @@ One row per table cell of the edition file. The forecast and actual datasets are
 | `forecast_edition_id` | `{year}:order-{order_no}` |
 | `edition_class` | `original` / `revised` / `unknown`, inferred from the paired order (D-020) |
 | `approval_order_no`, `approval_date` | from the order text, checked by the build |
-| `prospective_scoring_eligible` | `false` for all editions (D-021) |
+| `prospective_scoring_eligible` | `false` for all editions (D-021); `true` only allowed for an original edition approved before the reference year |
 | `page`, `page_kind`, `page_period` | physical page; `balance` / `plants` / `small_hpp` / `consumers`; `year` or `q1`-`q4` |
 | `table_no`, `section_id` | table on the page; `supply` / `consumption` on balance pages, empty elsewhere |
 | `original_row_no` | row order within the page (assigned by the parser) |
@@ -77,5 +77,13 @@ One row per table cell of the edition file. The forecast and actual datasets are
 | `value_mw` | min/max capacity as printed |
 | `cell_status` | `value` / `blank` (a blank is not zero) |
 | `published_decimals` | decimals of the printed token |
-| `quality_flags` | `;`-separated: `unit_differs_from_column` (average-daily rows, no canonical value), `duplicate_of_annual_page_energy` (quarterly energy), `source_check:{check}:{status}` |
+| `quality_flags` | `;`-separated: `unit_differs_from_column` (average-daily rows, no canonical value), `quarterly_energy_not_additive` (every quarterly energy cell: not to be added to annual values), `quarter_vs_annual:{equal|both_blank|differs|value_vs_blank|no_annual_row_with_same_label|not_evaluable_ambiguous_row}`, `source_check:{check}:{status}` |
 | `parser_version` | `gse-forecast-pdf/0.2.0` |
+
+## `gse_forecast_balance/source_consistency_findings.csv`
+One row per internal inconsistency of an official file, recorded and never corrected. Columns: `reference_year`,
+`check` (`months_vs_total`, `quarter_vs_annual`, `page_year_inconsistent`, `empty_page`, `label_without_values`),
+`status` (`differs`, `value_vs_blank`, `no_annual_row_with_same_label`, `not_evaluable_ambiguous_row`,
+`reviewed_excluded`), `page`, `table_no`, `row_no`, `column`, `label`, `months_sum`, `total`, `diff`, `annual`,
+`quarter`, and `annual_page` / `annual_row_no` (the matched annual row of a quarter-vs-annual comparison; blank if none).
+Page-level findings have blank row fields.

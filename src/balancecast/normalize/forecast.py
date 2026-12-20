@@ -10,6 +10,7 @@ reviewed edition registry; nothing is inferred beyond it.
 from __future__ import annotations
 
 import csv
+import re
 import hashlib
 from decimal import Decimal
 
@@ -18,6 +19,14 @@ from balancecast.parsers.numbers import decimals
 
 GWH_TO_MWH = Decimal(1000)
 AVERAGE_MARKERS = ("საშუალო",)
+
+
+# The only order actions seen so far, each bound to its edition class and the phrase of the order text
+# that evidences it. Anything else needs a reviewed extension of this table.
+ACTION_RULES = {
+    "replace_annex": ("revised", "ჩამოყალიბდეს ახალი თანდართული რედაქციით"),
+    "add_annex": ("original", "დაემატოს დანართი"),
+}
 
 
 def load_editions(path) -> dict[int, dict]:
@@ -34,8 +43,17 @@ def load_editions(path) -> dict[int, dict]:
             raise ValueError(f"bad edition_class {r['edition_class']!r}")
         if r["prospective_scoring_eligible"] not in {"true", "false"}:
             raise ValueError("prospective_scoring_eligible must be true/false")
-        if r["edition_class"] != "original" and r["prospective_scoring_eligible"] == "true":
-            raise ValueError(f"{y}: a non-original edition can never be scored as a prospective forecast")
+        rule = ACTION_RULES.get(r["order_action"])
+        if rule is None:
+            raise ValueError(f"{y}: unknown order_action {r['order_action']!r}")
+        if (r["edition_class"], r["evidence_phrase"]) != rule:
+            raise ValueError(f"{y}: order_action {r['order_action']} requires class {rule[0]!r} and phrase {rule[1]!r}")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["order_date"]):
+            raise ValueError(f"{y}: order_date must be YYYY-MM-DD")
+        if r["prospective_scoring_eligible"] == "true" and not (
+                r["edition_class"] == "original" and r["order_date"] < f"{y}-01-01"):
+            # necessary, not sufficient: an as-issued, time-stamped edition is also required (D-021)
+            raise ValueError(f"{y}: only an original edition approved before the period start can be eligible")
         r["balance_file_id"], r["order_file_id"] = int(r["balance_file_id"]), int(r["order_file_id"])
         out[y] = r
     return out
@@ -65,7 +83,9 @@ def observations(p: ParsedForecast, doc: dict, edition: dict, findings_by_cell: 
         if avg:
             flags.append("unit_differs_from_column")
         if pg.period != "year" and c.measure == "energy":
-            flags.append("duplicate_of_annual_page_energy")  # same quantity as the annual page (cross-checked)
+            # quarterly pages restate monthly energy of the annual page: never add the two representations.
+            # Whether this cell equals its annual counterpart is a separate flag (quarter_vs_annual:*)
+            flags.append("quarterly_energy_not_additive")
         out.append({
             "record_id": record_id(doc_id, doc["sha256"], c.page, c.table_no, c.row_no, c.column),
             "source_id": "gse",

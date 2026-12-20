@@ -28,7 +28,8 @@
     "warning:empty_page": 1
    },
    "source_findings": {
-    "quarter_vs_annual:no_annual_row_with_same_label": 12
+    "quarter_vs_annual:no_annual_row_with_same_label": 12,
+    "empty_page:reviewed_excluded": 1
    }
   },
   {
@@ -47,7 +48,7 @@
     "months_vs_total:differs": 2,
     "quarter_vs_annual:no_annual_row_with_same_label": 24,
     "quarter_vs_annual:value_vs_blank": 2,
-    "quarter_vs_annual:differs": 12
+    "label_without_values:reviewed_excluded": 1
    }
   },
   {
@@ -67,7 +68,8 @@
    },
    "source_findings": {
     "months_vs_total:differs": 1,
-    "quarter_vs_annual:no_annual_row_with_same_label": 18
+    "quarter_vs_annual:no_annual_row_with_same_label": 18,
+    "page_year_inconsistent:differs": 1
    }
   },
   {
@@ -84,7 +86,8 @@
    },
    "source_findings": {
     "quarter_vs_annual:no_annual_row_with_same_label": 18,
-    "quarter_vs_annual:differs": 4
+    "quarter_vs_annual:differs": 4,
+    "page_year_inconsistent:differs": 1
    }
   },
   {
@@ -115,7 +118,8 @@
     "warning:page_year_inconsistent": 1
    },
    "source_findings": {
-    "quarter_vs_annual:no_annual_row_with_same_label": 27
+    "quarter_vs_annual:no_annual_row_with_same_label": 27,
+    "page_year_inconsistent:differs": 1
    }
   },
   {
@@ -135,7 +139,8 @@
    },
    "source_findings": {
     "months_vs_total:differs": 1,
-    "quarter_vs_annual:no_annual_row_with_same_label": 18
+    "quarter_vs_annual:no_annual_row_with_same_label": 18,
+    "page_year_inconsistent:differs": 1
    }
   }
  ]

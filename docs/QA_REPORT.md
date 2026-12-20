@@ -45,5 +45,17 @@ including runs of the real builder on fresh output paths.
 ## Phase 1B(b) (dedicated PR, see PR body for HEAD)
 Implementer's account, to be verified by QA. `pytest` (offline), `scripts/phase1a_audit.py` (live) and
 `scripts/build_gse_forecast.py` (offline, fail-closed) results are in `docs/evidence/AUDIT_RUNS.md`,
-`docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`. Decisions D-019 to D-023. The owner
-needs to decide on the ex-ante status of the 2026 edition (D-021).
+`docs/evidence/phase1b_b_build.json` and `docs/evidence/SPOT_CHECK_1B_B.md`. Decisions D-019 to D-023.
+
+Round 1 (CHANGES REQUIRED) resolution, implementer's account, to be verified by QA:
+* P1 same-name rows: quarter-vs-annual matching uses a row identity; a repeated label is qualified by the nearest
+  preceding unique row of the page section, ambiguous identities are `not_evaluable_ambiguous_row`. 2021 p.13 rows
+  14/18 now match annual rows 14/18 (116.5 / 135.5, equal). Cells: equal 18,558, no same-label annual row 165,
+  value_vs_blank 5, differs 4 (the 2023 June swap), ambiguous 0 (previously reported differs 16 included 12 wrong joins).
+* P1 flag: `duplicate_of_annual_page_energy` replaced by `quarterly_energy_not_additive` plus a per-cell
+  `quarter_vs_annual:{status}` flag.
+* P2 coverage: `validation/forecast_structure.py` (4×5 pages, full columns, reviewed page notes incl. the 2021 p.16
+  "%" glyph, row-identity coverage, same-SHA regression, history with Git ref, staged output).
+* P2 edition/units: full listing date, action/class/phrase rules, eligibility rule, character-level unit check.
+* D-021 adopted: all editions not eligible; 2026 descriptive only.
+Regression tests in `tests/unit/test_gse_forecast.py`.
