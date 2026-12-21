@@ -12,7 +12,7 @@ import streamlit as st
 from . import APP_VERSION
 from . import data as D
 from .i18n import LINKEDIN, MONTHS, MONTHS_FULL, country, ind, t
-from .theme import (subtitle, CSS, MIX_COLORS, COUNTRY_COLORS, ORANGE, SEQUENTIAL, TEAL, TEAL_FILL, ORANGE_FILL, MUTED, style)
+from .theme import (subtitle, CSS, LOGO_SVG, MIX_COLORS, COUNTRY_COLORS, ORANGE, SEQUENTIAL, TEAL, TEAL_FILL, ORANGE_FILL, MUTED, style)
 
 PAGES = ["p_overview", "p_generation", "p_consumption", "p_exchange", "p_trends", "p_data"]
 CHART_CFG = {"displaylogo": False, "responsive": True,
@@ -69,7 +69,7 @@ def sidebar():
     lang_default = qp.get("lang", "ka") if qp.get("lang") in ("ka", "en") else "ka"
     page_default = qp.get("page") if qp.get("page") in PAGES else PAGES[0]
     with st.sidebar:
-        st.markdown(f'<div class="bc-brand"><div><div class="name">Georgia BalanceCast</div>'
+        st.markdown(f'<div class="bc-brand">{LOGO_SVG}<div><div class="name">Georgia BalanceCast</div>'
                     f'<div class="tag">v{APP_VERSION}</div></div></div>', unsafe_allow_html=True)
         lang = st.radio("Language / ენა", ["ka", "en"], index=0 if lang_default == "ka" else 1, horizontal=True,
                         format_func=lambda x: "ქართული" if x == "ka" else "English", key="lang")
