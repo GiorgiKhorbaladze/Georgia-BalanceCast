@@ -80,7 +80,7 @@ def sidebar():
         st.markdown(f'<div class="bc-author">{avatar_img(lang, 56)}<div><div class="t">{t("author_t", lang)}</div>'
                     f'<div class="n">{t("author_n", lang)}</div>'
                     f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer" '
-                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)} ↗</a></div></div>',
+                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)}&nbsp;↗</a></div></div>',
                     unsafe_allow_html=True)
     return lang, page
 
@@ -214,25 +214,26 @@ def mix_chart(d, lang, last_n: int | None = None):
         mx = mx.tail(last_n)
     fig = go.Figure()
     xs = mx.year
+    # a year-to-date edition is labelled with its published months (e.g. "2026 · იანვ-ნოე"); a full year is plain
+    span = {int(y): f"{MONTHS[lang][0]}-{MONTHS[lang][months_published(d, 'gen.total', int(y)) - 1]}"
+            for y in mx.year[mx.period_type == "year_to_date"]}
+    labels = [f"{int(y)} · {span[int(y)]}" if int(y) in span else str(int(y)) for y in xs]
     for k in D.MIX + ["gen.residual"]:
         vals = mx[k] / 1000
         if vals.notna().sum() == 0 or (k == "gen.residual" and vals.abs().max() < 0.05):
             continue
-        fig.add_trace(go.Bar(x=xs, y=vals, name=ind(k, lang), marker_color=MIX_COLORS[k],
-                             hovertemplate="%{x}: %{y:,.1f} " + t("gwh", lang) + "<extra>" + ind(k, lang) + "</extra>"))
+        extra = f"<br>{t('residual_hover', lang)}" if k == "gen.residual" else ""
+        fig.add_trace(go.Bar(x=xs, y=vals, name=ind(k, lang), marker_color=MIX_COLORS[k], customdata=labels,
+                             hovertemplate="%{customdata}: %{y:,.1f} " + t("gwh", lang) + extra
+                             + "<extra>" + ind(k, lang) + "</extra>"))
     fig.update_layout(barmode="relative", title=dict(text=t("mix_title", lang)))
     fig.update_yaxes(title=t("gwh", lang))
     fig.update_xaxes(dtick=5 if last_n is None else 2, tickangle=0,
                      range=[int(xs.min()) - 0.8, int(xs.max()) + 0.8])   # keeps the first/last year tick inside
     for y, tot in zip(mx.year[mx.period_type == "year_to_date"], mx["gen.total"][mx.period_type == "year_to_date"]):
-        fig.add_annotation(x=y, y=tot / 1000, text="*", showarrow=False, yshift=10, font=dict(size=16, color=MUTED))
+        fig.add_annotation(x=y, y=1, yref="paper", yanchor="bottom", text=f"{int(y)} · {span[int(y)]}",
+                           showarrow=False, xanchor="right", xshift=10, font=dict(size=11, color=MUTED))
     st.plotly_chart(style(fig, 400), use_container_width=True, config=CHART_CFG)
-    ytd = mx[mx.period_type == "year_to_date"]
-    note = ""
-    if len(ytd):
-        y = int(ytd.year.iloc[0])
-        lm = months_published(d, "gen.total", y)
-        note = "*" + t("ytd_marker", lang, y=y, m1=MONTHS[lang][0], m2=MONTHS[lang][lm - 1])
 
 
 def plants_chart(d, lang, year, snap):
@@ -422,5 +423,6 @@ def main():
      "p_exchange": page_exchange, "p_trends": page_trends, "p_data": page_data}[page](d, lang, snap)
     st.markdown("---")
     st.markdown(f'<p class="bc-note bc-foot-author">{avatar_img(lang, 32)}{t("author_t", lang)}: <b>{t("author_n", lang)}</b> · '
-                f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">{t("linkedin", lang)} ↗</a></p>',
+                f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">{t("linkedin", lang)}&nbsp;↗</a> · '
+                f'<a href="https://www.gse.com.ge" target="_blank" rel="noopener noreferrer">{t("source_short", lang)}</a></p>',
                 unsafe_allow_html=True)
