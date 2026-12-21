@@ -73,24 +73,23 @@ def sidebar():
                     f'<div class="tag">v{APP_VERSION}</div></div></div>', unsafe_allow_html=True)
         lang = st.radio("Language / ენა", ["ka", "en"], index=0 if lang_default == "ka" else 1, horizontal=True,
                         format_func=lambda x: "ქართული" if x == "ka" else "English", key="lang")
-        page = st.radio(t("nav", lang), PAGES, index=PAGES.index(page_default), format_func=lambda p: t(p, lang),
+        page = st.radio(t("nav", lang), PAGES, label_visibility="collapsed", index=PAGES.index(page_default), format_func=lambda p: t(p, lang),
                         key="page")
         st.query_params.update({"lang": lang, "page": page})
         st.markdown("---")
         st.markdown(f'<div class="bc-author">{avatar_img(lang, 56)}<div><div class="t">{t("author_t", lang)}</div>'
                     f'<div class="n">{t("author_n", lang)}</div>'
                     f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer" '
-                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)} ↗</a></div></div>',
+                    f'aria-label="{t("author_n", lang)} - {t("linkedin", lang)}">{t("linkedin", lang)}&nbsp;↗</a></div></div>',
                     unsafe_allow_html=True)
-        st.markdown(f'<p class="bc-note" style="margin-top:10px">{t("independent", lang)}</p>', unsafe_allow_html=True)
     return lang, page
 
 
 def header(lang: str, snap: D.Snapshot, title_key: str):
     st.markdown(f"# {t(title_key, lang)}")
     m = MONTHS_FULL[lang][snap.latest_month - 1]
-    st.markdown(f'<p class="bc-note">{t("latest", lang, m=m, y=snap.latest_year)} · '
-                f'{t("snapshot", lang, f=snap.first_year, y=snap.latest_year, r=snap.retrieved_at)}</p>',
+    st.markdown(f'<p class="bc-note">{t("latest", lang, m=m, y=snap.latest_year)}'
+                f'</p>',
                 unsafe_allow_html=True)
 
 
@@ -215,26 +214,26 @@ def mix_chart(d, lang, last_n: int | None = None):
         mx = mx.tail(last_n)
     fig = go.Figure()
     xs = mx.year
+    # a year-to-date edition is labelled with its published months (e.g. "2026 · იანვ-ნოე"); a full year is plain
+    span = {int(y): f"{MONTHS[lang][0]}-{MONTHS[lang][months_published(d, 'gen.total', int(y)) - 1]}"
+            for y in mx.year[mx.period_type == "year_to_date"]}
+    labels = [f"{int(y)} · {span[int(y)]}" if int(y) in span else str(int(y)) for y in xs]
     for k in D.MIX + ["gen.residual"]:
         vals = mx[k] / 1000
         if vals.notna().sum() == 0 or (k == "gen.residual" and vals.abs().max() < 0.05):
             continue
-        fig.add_trace(go.Bar(x=xs, y=vals, name=ind(k, lang), marker_color=MIX_COLORS[k],
-                             hovertemplate="%{x}: %{y:,.1f} " + t("gwh", lang) + "<extra>" + ind(k, lang) + "</extra>"))
+        extra = f"<br>{t('residual_hover', lang)}" if k == "gen.residual" else ""
+        fig.add_trace(go.Bar(x=xs, y=vals, name=ind(k, lang), marker_color=MIX_COLORS[k], customdata=labels,
+                             hovertemplate="%{customdata}: %{y:,.1f} " + t("gwh", lang) + extra
+                             + "<extra>" + ind(k, lang) + "</extra>"))
     fig.update_layout(barmode="relative", title=dict(text=t("mix_title", lang)))
     fig.update_yaxes(title=t("gwh", lang))
     fig.update_xaxes(dtick=5 if last_n is None else 2, tickangle=0,
                      range=[int(xs.min()) - 0.8, int(xs.max()) + 0.8])   # keeps the first/last year tick inside
     for y, tot in zip(mx.year[mx.period_type == "year_to_date"], mx["gen.total"][mx.period_type == "year_to_date"]):
-        fig.add_annotation(x=y, y=tot / 1000, text="*", showarrow=False, yshift=10, font=dict(size=16, color=MUTED))
+        fig.add_annotation(x=y, y=1, yref="paper", yanchor="bottom", text=f"{int(y)} · {span[int(y)]}",
+                           showarrow=False, xanchor="right", xshift=10, font=dict(size=11, color=MUTED))
     st.plotly_chart(style(fig, 400), use_container_width=True, config=CHART_CFG)
-    ytd = mx[mx.period_type == "year_to_date"]
-    note = ""
-    if len(ytd):
-        y = int(ytd.year.iloc[0])
-        lm = months_published(d, "gen.total", y)
-        note = "*" + t("ytd_marker", lang, y=y, m1=MONTHS[lang][0], m2=MONTHS[lang][lm - 1])
-    st.markdown(f'<p class="bc-note">{t("mix_note", lang, ytd=note)}</p>', unsafe_allow_html=True)
 
 
 def plants_chart(d, lang, year, snap):
@@ -251,8 +250,12 @@ def plants_chart(d, lang, year, snap):
     fig.update_xaxes(title=t("gwh", lang), range=[0, float(tp.value_mwh.max()) / 1000 * 1.12])  # last tick inside
     lm = months_published(d, "gen.total", year)
     subtitle(fig, f"{MONTHS[lang][0]}-{MONTHS[lang][lm - 1]} {year}" if pt == "year_to_date" else str(year), right=True)
-    fig.update_layout(title=dict(text=t("plants_title", lang, p="").rstrip(", ")))
-    st.plotly_chart(style(fig, 420, legend=False, top=88), use_container_width=True, config=CHART_CFG)
+    # the title is long in Georgian: two lines, so it is never cut at 390 px
+    l1, l2 = t("plants_title_1", lang), t("plants_title_2", lang)
+    fig.update_layout(title=dict(text=f"{l1}<br>{l2}" if l2 else l1))
+    style(fig, 440, legend=False, top=110 if l2 else 88)
+    fig.update_layout(title=dict(y=1, yref="container", yanchor="top", pad=dict(t=12)))
+    st.plotly_chart(fig, use_container_width=True, config=CHART_CFG)
 
 
 # ---------------------------------------------------------------- generation
@@ -314,7 +317,6 @@ def page_consumption(d, lang, snap):
     fig.update_layout(title=dict(text=t("dem_title", lang)))
     fig.update_yaxes(title=t("gwh", lang), rangemode="tozero")
     st.plotly_chart(style(fig, 420), use_container_width=True, config=CHART_CFG)
-    st.markdown(f'<p class="bc-note">{t("dem_note", lang)} {trend_note(d, lang, snap)}</p>', unsafe_allow_html=True)
     heatmap(d, lang, "demand.net", "heat_dem")
 
 
@@ -344,7 +346,7 @@ def page_exchange(d, lang, snap):
     fig.update_layout(barmode="relative", title=dict(text=t("exch_title", lang)))
     fig.update_yaxes(title=t("gwh", lang))
     st.plotly_chart(style(fig, 460), use_container_width=True, config=CHART_CFG)
-    st.markdown(f'<p class="bc-note">{t("exch_note", lang)} {trend_note(d, lang, snap)}</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="bc-note">{t("exch_note", lang)}</p>', unsafe_allow_html=True)
     year = year_picker(lang, snap, 1995, "ex_year")
     m = D.monthly(d, "exch.net.total")
     m = m[m.year == year]
@@ -370,28 +372,15 @@ def page_trends(d, lang, snap):
     fig.update_layout(title=dict(text=t("trend_title", lang)))
     fig.update_yaxes(title=t("gwh", lang), rangemode="tozero")
     st.plotly_chart(style(fig, 440), use_container_width=True, config=CHART_CFG)
-    st.markdown(f'<p class="bc-note">{trend_note(d, lang, snap)} {t("dem_note", lang)}</p>', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- data & methodology
 METHOD = {
     "ka": """
-**წყარო.** სს „საქართველოს სახელმწიფო ელექტროსისტემის“ (GSE) მიერ გამოქვეყნებული საქართველოს ელექტროენერგიის ფაქტობრივი ბალანსები (gse.com.ge), 1995 წლიდან ბოლო გამოქვეყნებულ თვემდე. ინგლისური გამოცემა ძირითადია, ქართული გამოცემა დამოუკიდებლად მოწმდება.
-
-**დამუშავება.** თითოეული უჯრა ამოღებულია ცხრილის ბადის მიხედვით და გადამოწმებულია მეორე, დამოუკიდებელი ექსტრაქტორით. მნიშვნელობები ინახება მგვტ·სთ-ში (გამოქვეყნებული მლნ.კვტ·სთ × 1000); ეკრანზე ნაჩვენებია გვტ·სთ-ში. ცარიელი უჯრა რჩება ცარიელად - ნულად არ გარდაიქმნება. ჩანაწერებს თან ახლავს წყაროს URL, SHA-256 და ვერსია.
-
-**ინდიკატორები.** სტრიქონები ინდიკატორებს უკავშირდება მხოლოდ განხილული რეესტრით; გაურკვეველი სტრიქონები არ მიეკუთვნება ინდიკატორს და არ შედის ჯამებში. წლიური ჯამი, წლის დასაწყისიდან ჯამი და თვიური მნიშვნელობები ერთმანეთისგან გამიჯნულია; არასრული წელი სრულ წელს არ ედარება. ჯამი და მისი შემადგენელი ნაწილები ერთად არ ჯამდება.
-
-**ვერსია.** ეს არის ფიქსირებული მდგომარეობა (snapshot); ავტომატური განახლება ჯერ არ არის ჩართული.
+**წყარო.** სს „საქართველოს სახელმწიფო ელექტროსისტემის“ (სსე) მიერ გამოქვეყნებული საქართველოს ელექტროენერგიის ფაქტობრივი ბალანსები (gse.com.ge), 1995 წლიდან ბოლო გამოქვეყნებულ თვემდე. ინგლისური გამოცემა ძირითადია, ქართული გამოცემა დამოუკიდებლად მოწმდება.
 """,
     "en": """
 **Source.** Actual electricity balances of Georgia published by JSC Georgian State Electrosystem (GSE) (gse.com.ge), from 1995 to the latest published month. The English edition is primary; the Georgian edition is checked independently.
-
-**Processing.** Each cell is extracted by the table grid and cross-checked with a second, independent extractor. Values are stored in MWh (published Mln.kWh × 1000) and shown in GWh. Blank cells stay blank; they are never converted to zero. Each record carries the source URL, SHA-256 and version.
-
-**Indicators.** Rows are linked to indicators only through the reviewed label registry; unresolved rows are not assigned and are excluded from aggregates. Annual totals, year-to-date totals and monthly values are kept apart; a partial year is never compared with a full year. A total is never added to its own components.
-
-**Version.** This is a fixed snapshot; automatic updates are not yet enabled.
 """,
 }
 
@@ -399,7 +388,6 @@ METHOD = {
 def page_data(d, lang, snap):
     header(lang, snap, "p_data")
     st.markdown(METHOD[lang])
-    st.markdown(f'<p class="bc-note">{t("coming", lang)}</p>', unsafe_allow_html=True)
     cov = _coverage()
     yrs = cov.get("years", cov)
     rows = []
@@ -420,7 +408,6 @@ def page_data(d, lang, snap):
     out = d[(d.reference_year.between(y0, y1)) & (d.indicator_id.isin(sel)) & d.entity_id.isna()]
     out = out[["reference_year", "reference_month", "period_type", "indicator_id", "original_label", "value_mwh",
                "cell_status", "quality_flags", "source_url", "source_document_sha256", "record_id"]]
-    st.markdown(f'<p class="bc-note">{t("download_note", lang)} {t("source", lang)}</p>', unsafe_allow_html=True)
     st.download_button(t("download", lang), out.to_csv(index=False).encode("utf-8"),
                        file_name=f"balancecast_gse_actual_{y0}_{y1}.csv", mime="text/csv")
 
@@ -436,7 +423,6 @@ def main():
      "p_exchange": page_exchange, "p_trends": page_trends, "p_data": page_data}[page](d, lang, snap)
     st.markdown("---")
     st.markdown(f'<p class="bc-note bc-foot-author">{avatar_img(lang, 32)}{t("author_t", lang)}: <b>{t("author_n", lang)}</b> · '
-                f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">{t("linkedin", lang)} ↗</a></p>',
+                f'<a href="{LINKEDIN}" target="_blank" rel="noopener noreferrer">{t("linkedin", lang)}&nbsp;↗</a> · '
+                f'<a href="https://www.gse.com.ge" target="_blank" rel="noopener noreferrer">{t("source_short", lang)}</a></p>',
                 unsafe_allow_html=True)
-    st.markdown(f'<p class="bc-note">{t("source", lang)} {t("independent", lang)} '
-                f'v{APP_VERSION} · {snap.parser_version} · {snap.records:,} records</p>', unsafe_allow_html=True)
